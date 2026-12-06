@@ -20,6 +20,11 @@
  * packFileUrl / packTreeUrl paths under src/) is missing from
  * the pack checkout.
  *
+ * src/data/pack-release.ts names the latest stable release tag at or below the
+ * pack version. The pack version may be bumped before its tag exists, or be an
+ * -rc.N pre-release; the site then keeps presenting the last stable release.
+ * The checkout needs its v* tags (CI fetches them); with none, the sync fails.
+ *
  * Cross-repo SoT note:
  *   The truth lives in the agentic-swe pack at agents/subagents/. This script reads it
  *   and propagates downstream. Run after the pack ships a new version.
@@ -204,10 +209,25 @@ function readPackJson(rel) {
   return JSON.parse(fs.readFileSync(abs, 'utf8'));
 }
 
+const VERSION_RE = /^(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.(\d+))?$/;
+const STABLE_TAG_RE = /^v(\d+)\.(\d+)\.(\d+)$/;
+
+/** x.y.z, or x.y.z-alpha.N / -beta.N / -rc.N for a pre-release; null for anything else. */
+export function parsePackVersion(version) {
+  const m = VERSION_RE.exec(String(version ?? ''));
+  if (!m) return null;
+  return { core: [Number(m[1]), Number(m[2]), Number(m[3])], prerelease: m[4] ? `${m[4]}.${m[5]}` : null };
+}
+
+function compareCore(a, b) {
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return 0;
+}
+
 /** Facts the proof strip shows, read from the pack's own generated files. */
 export function computePackFacts() {
   const { version } = readPackJson('package.json');
-  if (!/^\d+\.\d+\.\d+$/.test(String(version))) throw new Error(`pack package.json version is not x.y.z: ${version}`);
+  if (!parsePackVersion(version)) throw new Error(`pack package.json version is not x.y.z or x.y.z-rc.N: ${version}`);
   const skills = readPackJson('docs/catalog/skills.json').counts;
   if (!Number.isInteger(skills?.skills) || !Number.isInteger(skills?.active)) {
     throw new Error('pack docs/catalog/skills.json has no integer counts.skills / counts.active');
@@ -292,33 +312,78 @@ export function capabilityEvidence(source = fs.readFileSync(path.join(SITE_ROOT,
   return [...new Set([...source.matchAll(/\bevidence:\s*'([^']+)'/g)].map((m) => m[1]))].sort();
 }
 
+const FETCH_TAGS = "git -C <pack> fetch --depth 1 origin '+refs/tags/v*:refs/tags/v*'";
+
 /**
- * Which capability evidence paths exist at the release tag `v<version>`. The
- * rest are on DOCS_REF only, and the site labels them as not in a release yet.
+ * The release the site presents: the highest stable tag vX.Y.Z in the pack
+ * checkout at or below the pack version, strictly below it for a pre-release.
+ * A pre-release tag is never the release. `status` is 'released' when that tag
+ * is v<version>, 'unreleased' when a stable version was bumped before its tag
+ * exists, and 'prerelease' for an -alpha/-beta/-rc version.
  */
-export function releaseMembership(version, packRoot = PACK_ROOT, evidence = capabilityEvidence()) {
-  const tag = `v${version}`;
-  const git = (...args) => spawnSync('git', ['-C', packRoot, ...args], { encoding: 'utf8' });
-  if (!fs.existsSync(path.join(packRoot, '.git')) || git('rev-parse', '-q', '--verify', `refs/tags/${tag}^{commit}`).status !== 0) {
-    return { error: `RELEASE-TAG-MISSING: ${tag} is not in the pack checkout at ${packRoot}; fetch it with git -C <pack> fetch --depth 1 origin tag ${tag}` };
+export function resolveRelease(version, packRoot = PACK_ROOT) {
+  const parsed = parsePackVersion(version);
+  if (!parsed) return { error: `PACK-VERSION-INVALID: ${version} is not x.y.z or x.y.z-rc.N` };
+  if (!fs.existsSync(path.join(packRoot, '.git'))) {
+    return { error: `RELEASE-TAG-MISSING: ${packRoot} is not a git checkout` };
   }
-  return { tag, paths: evidence.filter((rel) => git('cat-file', '-e', `${tag}:${rel}`).status === 0) };
+  const git = (...args) => spawnSync('git', ['-C', packRoot, ...args], { encoding: 'utf8' });
+  const listed = git('tag', '--list', 'v*');
+  if (listed.status !== 0) return { error: `RELEASE-TAG-MISSING: git tag --list failed in ${packRoot}: ${listed.stderr.trim()}` };
+  const candidates = listed.stdout
+    .split('\n')
+    .map((tag) => [tag.trim(), STABLE_TAG_RE.exec(tag.trim())])
+    .filter(([, m]) => m)
+    .map(([tag, m]) => ({ tag, core: [Number(m[1]), Number(m[2]), Number(m[3])] }))
+    .filter(({ core }) => (parsed.prerelease ? compareCore(core, parsed.core) < 0 : compareCore(core, parsed.core) <= 0))
+    .sort((a, b) => compareCore(b.core, a.core));
+  const found = candidates.find(({ tag }) => git('rev-parse', '-q', '--verify', `refs/tags/${tag}^{commit}`).status === 0);
+  if (!found) {
+    return { error: `RELEASE-TAG-MISSING: no stable release tag at or below ${version} in the pack checkout at ${packRoot}; fetch the tags with ${FETCH_TAGS}` };
+  }
+  const status = parsed.prerelease ? 'prerelease' : found.tag === `v${version}` ? 'released' : 'unreleased';
+  return { tag: found.tag, packVersion: String(version), status };
 }
 
-function renderPackRelease({ tag, paths }) {
+/**
+ * Which capability evidence paths exist at the release tag (resolveRelease).
+ * The rest are on DOCS_REF only, and the site labels them as not in a release yet.
+ */
+export function releaseMembership(version, packRoot = PACK_ROOT, evidence = capabilityEvidence()) {
+  const release = resolveRelease(version, packRoot);
+  if (release.error) return release;
+  const git = (...args) => spawnSync('git', ['-C', packRoot, ...args], { encoding: 'utf8' });
+  return { ...release, paths: evidence.filter((rel) => git('cat-file', '-e', `${release.tag}:${rel}`).status === 0) };
+}
+
+function renderPackRelease({ tag, packVersion, status, paths }) {
   return [
     '/**',
-    ' * Capability evidence paths that exist at the release tag of the pack version. DO NOT EDIT BY HAND.',
+    ' * The latest stable release of the pack and the capability evidence paths that exist at its tag.',
+    ' * DO NOT EDIT BY HAND.',
     ' *',
-    ' * Generated by `npm run sync:counts` from the pack checkout and its release tag.',
-    ' * Evidence paths not listed here exist on DOCS_REF only. `npm run sync:counts:check`',
-    ' * fails on drift.',
+    ' * Generated by `npm run sync:counts` from the pack checkout and its tags. `tag` is the highest',
+    ' * stable vX.Y.Z tag at or below the pack version; `status` says how the pack version at DOCS_REF',
+    " * relates to it: 'released' (same version), 'unreleased' (bumped, not tagged yet) or 'prerelease'",
+    ' * (an -rc/-beta/-alpha version, never presented as the stable release). Evidence paths not listed',
+    ' * here exist on DOCS_REF only. `npm run sync:counts:check` fails on drift.',
     ' */',
     '',
-    'export const PACK_RELEASE = {',
+    "export type ReleaseStatus = 'released' | 'unreleased' | 'prerelease'",
+    '',
+    'export interface PackRelease {',
+    '  tag: string',
+    '  packVersion: string',
+    '  status: ReleaseStatus',
+    '  evidencePaths: readonly string[]',
+    '}',
+    '',
+    'export const PACK_RELEASE: PackRelease = {',
     `  tag: '${tag}',`,
+    `  packVersion: '${packVersion}',`,
+    `  status: '${status}',`,
     `  evidencePaths: [${paths.map((p) => `\n    '${p}',`).join('')}${paths.length ? '\n  ' : ''}],`,
-    '} as const',
+    '}',
     '',
     'const RELEASED: ReadonlySet<string> = new Set(PACK_RELEASE.evidencePaths)',
     '',
