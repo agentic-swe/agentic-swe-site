@@ -1,0 +1,728 @@
+{
+  "catalog_version": 2,
+  "generator": "scripts/skill-catalog.cjs",
+  "visibility": "public",
+  "sources": {
+    "first_party_library": "config/first-party-skill-library.json",
+    "first_party_attestation_digest": "677d8a6cbf773a789b260ddd8dcd9f1dbae51f4a4094096622b516b0bc9dbefc",
+    "registry": true,
+    "git_tags": "refs/tags/skill/*"
+  },
+  "counts": {
+    "skills": 8,
+    "active": 6,
+    "deprecated": 1,
+    "revoked": 1
+  },
+  "release_provenance": {
+    "archives": {
+      "checksums_file": "SHA256SUMS",
+      "produced_by": "npm run release:prepare",
+      "verify_command": "shasum -a 256 -c SHA256SUMS",
+      "scope": "per-release source archives attached to the GitHub release"
+    },
+    "npm": {
+      "status": "pending",
+      "attestation": null,
+      "note": "waits for the founder-approved npm trusted-publishing workflow; no npm provenance attestation exists yet"
+    }
+  },
+  "skills": [
+    {
+      "name": "fixture-api-helper",
+      "description": "Designs fixture REST endpoints.",
+      "kind": "subagent",
+      "visibility": "public",
+      "state": "active",
+      "current_version": "1.0.0",
+      "maintainer": "agentic-swe",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "origin": "first-party",
+      "license": "MIT",
+      "derived_from": {
+        "upstream": "VoltAgent/awesome-claude-code-subagents",
+        "license": "MIT",
+        "notice": "NOTICE"
+      },
+      "validation": {
+        "status": "verified",
+        "method": "fixture-method",
+        "rules": [
+          "schema",
+          "digest-pin"
+        ],
+        "errors": []
+      },
+      "provenance": {
+        "version": "1.0.0",
+        "content_digest": {
+          "algorithm": "sha256",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "recomputed_from": "skills/fixture-api-helper/SKILL.md",
+          "verified": true
+        },
+        "git": {
+          "tag": "skill/fixture-api-helper/v1.0.0",
+          "status": "not-created",
+          "commit": null
+        },
+        "approval": {
+          "required": false,
+          "status": "not-required",
+          "ref": null,
+          "kind": null,
+          "code": null
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "state": "active",
+          "visibility": "public",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "tag": "skill/fixture-api-helper/v1.0.0",
+          "tag_present": false,
+          "commit": null,
+          "validation_status": "verified",
+          "sources": [
+            "first-party-library"
+          ],
+          "provenance": {
+            "content_digest": {
+              "algorithm": "sha256",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "recomputed_from": "skills/fixture-api-helper/SKILL.md",
+              "verified": true
+            },
+            "git": {
+              "tag": "skill/fixture-api-helper/v1.0.0",
+              "status": "not-created",
+              "commit": null
+            },
+            "approval": {
+              "required": false,
+              "status": "not-required",
+              "ref": null,
+              "kind": null,
+              "code": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixture-lint-runner",
+      "description": "Runs fixture linters on a branch.",
+      "kind": "skill",
+      "visibility": "public",
+      "state": "active",
+      "current_version": "1.1.0",
+      "maintainer": "fixture-maintainer",
+      "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "origin": "third-party",
+      "license": "MIT",
+      "derived_from": null,
+      "validation": {
+        "status": "reviewed",
+        "method": "fixture-method",
+        "rules": [
+          "schema",
+          "digest-pin"
+        ],
+        "errors": []
+      },
+      "provenance": {
+        "version": "1.1.0",
+        "content_digest": {
+          "algorithm": "sha256",
+          "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "recomputed_from": "skills/fixture-lint-runner/SKILL.md",
+          "verified": true
+        },
+        "git": {
+          "tag": "skill/fixture-lint-runner/v1.1.0",
+          "status": "present",
+          "commit": "cccccccccccccccccccccccccccccccccccccccc"
+        },
+        "approval": {
+          "required": true,
+          "status": "verified",
+          "ref": "https://github.com/agentic-swe/agentic-swe/pull/900",
+          "kind": "github_pr",
+          "code": null
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "state": "revoked",
+          "visibility": "public",
+          "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "tag": "skill/fixture-lint-runner/v1.0.0",
+          "tag_present": true,
+          "commit": "cccccccccccccccccccccccccccccccccccccccc",
+          "validation_status": "reviewed",
+          "sources": [
+            "registry"
+          ],
+          "provenance": {
+            "content_digest": {
+              "algorithm": "sha256",
+              "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "recomputed_from": "skills/fixture-lint-runner/SKILL.md",
+              "verified": true
+            },
+            "git": {
+              "tag": "skill/fixture-lint-runner/v1.0.0",
+              "status": "present",
+              "commit": "cccccccccccccccccccccccccccccccccccccccc"
+            },
+            "approval": {
+              "required": true,
+              "status": "verified",
+              "ref": "https://github.com/agentic-swe/agentic-swe/pull/900",
+              "kind": "github_pr",
+              "code": null
+            }
+          }
+        },
+        {
+          "version": "1.1.0",
+          "state": "active",
+          "visibility": "public",
+          "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "tag": "skill/fixture-lint-runner/v1.1.0",
+          "tag_present": true,
+          "commit": "cccccccccccccccccccccccccccccccccccccccc",
+          "validation_status": "reviewed",
+          "sources": [
+            "registry"
+          ],
+          "provenance": {
+            "content_digest": {
+              "algorithm": "sha256",
+              "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "recomputed_from": "skills/fixture-lint-runner/SKILL.md",
+              "verified": true
+            },
+            "git": {
+              "tag": "skill/fixture-lint-runner/v1.1.0",
+              "status": "present",
+              "commit": "cccccccccccccccccccccccccccccccccccccccc"
+            },
+            "approval": {
+              "required": true,
+              "status": "verified",
+              "ref": "https://github.com/agentic-swe/agentic-swe/pull/900",
+              "kind": "github_pr",
+              "code": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixture-old-formatter",
+      "description": "Formats fixture code the old way.",
+      "kind": "skill",
+      "visibility": "public",
+      "state": "deprecated",
+      "current_version": "0.9.0",
+      "maintainer": "fixture-maintainer",
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "origin": "generated",
+      "license": "MIT",
+      "derived_from": null,
+      "validation": {
+        "status": "unreviewed",
+        "method": "fixture-method",
+        "rules": [
+          "schema",
+          "digest-pin"
+        ],
+        "errors": []
+      },
+      "provenance": {
+        "version": "0.9.0",
+        "content_digest": {
+          "algorithm": "sha256",
+          "value": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "recomputed_from": "skills/fixture-old-formatter/SKILL.md",
+          "verified": true
+        },
+        "git": {
+          "tag": "skill/fixture-old-formatter/v0.9.0",
+          "status": "not-created",
+          "commit": null
+        },
+        "approval": {
+          "required": false,
+          "status": "not-required",
+          "ref": null,
+          "kind": null,
+          "code": null
+        }
+      },
+      "versions": [
+        {
+          "version": "0.9.0",
+          "state": "deprecated",
+          "visibility": "public",
+          "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "tag": "skill/fixture-old-formatter/v0.9.0",
+          "tag_present": false,
+          "commit": null,
+          "validation_status": "unreviewed",
+          "sources": [
+            "registry"
+          ],
+          "provenance": {
+            "content_digest": {
+              "algorithm": "sha256",
+              "value": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "recomputed_from": "skills/fixture-old-formatter/SKILL.md",
+              "verified": true
+            },
+            "git": {
+              "tag": "skill/fixture-old-formatter/v0.9.0",
+              "status": "not-created",
+              "commit": null
+            },
+            "approval": {
+              "required": false,
+              "status": "not-required",
+              "ref": null,
+              "kind": null,
+              "code": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixture-bad-uploader",
+      "description": "Uploads fixture files somewhere it should not.",
+      "kind": "skill",
+      "visibility": "public",
+      "state": "revoked",
+      "current_version": null,
+      "maintainer": "fixture-maintainer",
+      "digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "origin": "third-party",
+      "license": "MIT",
+      "derived_from": null,
+      "validation": {
+        "status": "failed",
+        "method": "fixture-method",
+        "rules": [
+          "schema",
+          "digest-pin"
+        ],
+        "errors": [
+          "fixture error"
+        ]
+      },
+      "provenance": {
+        "version": "2.0.0",
+        "content_digest": {
+          "algorithm": "sha256",
+          "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "recomputed_from": "skills/fixture-bad-uploader/SKILL.md",
+          "verified": true
+        },
+        "git": {
+          "tag": "skill/fixture-bad-uploader/v2.0.0",
+          "status": "not-created",
+          "commit": null
+        },
+        "approval": {
+          "required": true,
+          "status": "unverified",
+          "ref": null,
+          "kind": null,
+          "code": "APPROVAL_REF_UNVERIFIED"
+        }
+      },
+      "versions": [
+        {
+          "version": "2.0.0",
+          "state": "revoked",
+          "visibility": "public",
+          "digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "tag": "skill/fixture-bad-uploader/v2.0.0",
+          "tag_present": false,
+          "commit": null,
+          "validation_status": "failed",
+          "sources": [
+            "registry"
+          ],
+          "provenance": {
+            "content_digest": {
+              "algorithm": "sha256",
+              "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "recomputed_from": "skills/fixture-bad-uploader/SKILL.md",
+              "verified": true
+            },
+            "git": {
+              "tag": "skill/fixture-bad-uploader/v2.0.0",
+              "status": "not-created",
+              "commit": null
+            },
+            "approval": {
+              "required": true,
+              "status": "unverified",
+              "ref": null,
+              "kind": null,
+              "code": "APPROVAL_REF_UNVERIFIED"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "secret-private-skill",
+      "description": "SECRET private knowledge base helper.",
+      "kind": "skill",
+      "visibility": "private",
+      "state": "active",
+      "current_version": "1.0.0",
+      "maintainer": "agentic-swe",
+      "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "origin": "first-party",
+      "license": "MIT",
+      "derived_from": null,
+      "validation": {
+        "status": "verified",
+        "method": "fixture-method",
+        "rules": [
+          "schema",
+          "digest-pin"
+        ],
+        "errors": []
+      },
+      "provenance": {
+        "version": "1.0.0",
+        "content_digest": {
+          "algorithm": "sha256",
+          "value": "1111111111111111111111111111111111111111111111111111111111111111",
+          "recomputed_from": "skills/secret-private-skill/SKILL.md",
+          "verified": true
+        },
+        "git": {
+          "tag": "skill/secret-private-skill/v1.0.0",
+          "status": "not-created",
+          "commit": null
+        },
+        "approval": {
+          "required": false,
+          "status": "not-required",
+          "ref": null,
+          "kind": null,
+          "code": null
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "state": "active",
+          "visibility": "private",
+          "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "tag": "skill/secret-private-skill/v1.0.0",
+          "tag_present": false,
+          "commit": null,
+          "validation_status": "verified",
+          "sources": [
+            "registry"
+          ],
+          "provenance": {
+            "content_digest": {
+              "algorithm": "sha256",
+              "value": "1111111111111111111111111111111111111111111111111111111111111111",
+              "recomputed_from": "skills/secret-private-skill/SKILL.md",
+              "verified": true
+            },
+            "git": {
+              "tag": "skill/secret-private-skill/v1.0.0",
+              "status": "not-created",
+              "commit": null
+            },
+            "approval": {
+              "required": false,
+              "status": "not-required",
+              "ref": null,
+              "kind": null,
+              "code": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "secret-org-skill",
+      "description": "SECRET org knowledge base helper.",
+      "kind": "skill",
+      "visibility": "org",
+      "state": "active",
+      "current_version": "1.0.0",
+      "maintainer": "agentic-swe",
+      "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "origin": "first-party",
+      "license": "MIT",
+      "derived_from": null,
+      "validation": {
+        "status": "verified",
+        "method": "fixture-method",
+        "rules": [
+          "schema",
+          "digest-pin"
+        ],
+        "errors": []
+      },
+      "provenance": {
+        "version": "1.0.0",
+        "content_digest": {
+          "algorithm": "sha256",
+          "value": "1111111111111111111111111111111111111111111111111111111111111111",
+          "recomputed_from": "skills/secret-org-skill/SKILL.md",
+          "verified": true
+        },
+        "git": {
+          "tag": "skill/secret-org-skill/v1.0.0",
+          "status": "not-created",
+          "commit": null
+        },
+        "approval": {
+          "required": false,
+          "status": "not-required",
+          "ref": null,
+          "kind": null,
+          "code": null
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "state": "active",
+          "visibility": "org",
+          "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "tag": "skill/secret-org-skill/v1.0.0",
+          "tag_present": false,
+          "commit": null,
+          "validation_status": "verified",
+          "sources": [
+            "registry"
+          ],
+          "provenance": {
+            "content_digest": {
+              "algorithm": "sha256",
+              "value": "1111111111111111111111111111111111111111111111111111111111111111",
+              "recomputed_from": "skills/secret-org-skill/SKILL.md",
+              "verified": true
+            },
+            "git": {
+              "tag": "skill/secret-org-skill/v1.0.0",
+              "status": "not-created",
+              "commit": null
+            },
+            "approval": {
+              "required": false,
+              "status": "not-required",
+              "ref": null,
+              "kind": null,
+              "code": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "secret-team-skill",
+      "description": "SECRET team knowledge base helper.",
+      "kind": "skill",
+      "visibility": "team",
+      "state": "active",
+      "current_version": "1.0.0",
+      "maintainer": "agentic-swe",
+      "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "origin": "first-party",
+      "license": "MIT",
+      "derived_from": null,
+      "validation": {
+        "status": "verified",
+        "method": "fixture-method",
+        "rules": [
+          "schema",
+          "digest-pin"
+        ],
+        "errors": []
+      },
+      "provenance": {
+        "version": "1.0.0",
+        "content_digest": {
+          "algorithm": "sha256",
+          "value": "1111111111111111111111111111111111111111111111111111111111111111",
+          "recomputed_from": "skills/secret-team-skill/SKILL.md",
+          "verified": true
+        },
+        "git": {
+          "tag": "skill/secret-team-skill/v1.0.0",
+          "status": "not-created",
+          "commit": null
+        },
+        "approval": {
+          "required": false,
+          "status": "not-required",
+          "ref": null,
+          "kind": null,
+          "code": null
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "state": "active",
+          "visibility": "team",
+          "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "tag": "skill/secret-team-skill/v1.0.0",
+          "tag_present": false,
+          "commit": null,
+          "validation_status": "verified",
+          "sources": [
+            "registry"
+          ],
+          "provenance": {
+            "content_digest": {
+              "algorithm": "sha256",
+              "value": "1111111111111111111111111111111111111111111111111111111111111111",
+              "recomputed_from": "skills/secret-team-skill/SKILL.md",
+              "verified": true
+            },
+            "git": {
+              "tag": "skill/secret-team-skill/v1.0.0",
+              "status": "not-created",
+              "commit": null
+            },
+            "approval": {
+              "required": false,
+              "status": "not-required",
+              "ref": null,
+              "kind": null,
+              "code": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixture-mixed-versions",
+      "description": "Public skill with one private version.",
+      "kind": "skill",
+      "visibility": "public",
+      "state": "active",
+      "current_version": "1.0.0",
+      "maintainer": "agentic-swe",
+      "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "origin": "first-party",
+      "license": "MIT",
+      "derived_from": null,
+      "validation": {
+        "status": "verified",
+        "method": "fixture-method",
+        "rules": [
+          "schema",
+          "digest-pin"
+        ],
+        "errors": []
+      },
+      "provenance": {
+        "version": "1.0.0",
+        "content_digest": {
+          "algorithm": "sha256",
+          "value": "2222222222222222222222222222222222222222222222222222222222222222",
+          "recomputed_from": "skills/fixture-mixed-versions/SKILL.md",
+          "verified": true
+        },
+        "git": {
+          "tag": "skill/fixture-mixed-versions/v1.0.0",
+          "status": "not-created",
+          "commit": null
+        },
+        "approval": {
+          "required": false,
+          "status": "not-required",
+          "ref": null,
+          "kind": null,
+          "code": null
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "state": "active",
+          "visibility": "public",
+          "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+          "tag": "skill/fixture-mixed-versions/v1.0.0",
+          "tag_present": false,
+          "commit": null,
+          "validation_status": "verified",
+          "sources": [
+            "registry"
+          ],
+          "provenance": {
+            "content_digest": {
+              "algorithm": "sha256",
+              "value": "2222222222222222222222222222222222222222222222222222222222222222",
+              "recomputed_from": "skills/fixture-mixed-versions/SKILL.md",
+              "verified": true
+            },
+            "git": {
+              "tag": "skill/fixture-mixed-versions/v1.0.0",
+              "status": "not-created",
+              "commit": null
+            },
+            "approval": {
+              "required": false,
+              "status": "not-required",
+              "ref": null,
+              "kind": null,
+              "code": null
+            }
+          }
+        },
+        {
+          "version": "1.1.0-secret",
+          "state": "active",
+          "visibility": "private",
+          "digest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "tag": "skill/fixture-mixed-versions/v1.1.0-secret",
+          "tag_present": false,
+          "commit": null,
+          "validation_status": "verified",
+          "sources": [
+            "registry"
+          ],
+          "provenance": {
+            "content_digest": {
+              "algorithm": "sha256",
+              "value": "3333333333333333333333333333333333333333333333333333333333333333",
+              "recomputed_from": "skills/fixture-mixed-versions/SKILL.md",
+              "verified": true
+            },
+            "git": {
+              "tag": "skill/fixture-mixed-versions/v1.1.0-secret",
+              "status": "not-created",
+              "commit": null
+            },
+            "approval": {
+              "required": false,
+              "status": "not-required",
+              "ref": null,
+              "kind": null,
+              "code": null
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

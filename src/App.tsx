@@ -25,6 +25,9 @@ const WorkspacePage = lazy(() =>
 const SupportPage = lazy(() => import('./pages/SupportPage').then((module) => ({ default: module.SupportPage })))
 const EvaluatePage = lazy(() => import('./pages/EvaluatePage').then((module) => ({ default: module.EvaluatePage })))
 const SkillsPage = lazy(() => import('./pages/SkillsPage').then((module) => ({ default: module.SkillsPage })))
+const SkillCatalogPage = lazy(() =>
+  import('./pages/SkillCatalogPage').then((module) => ({ default: module.SkillCatalogPage })),
+)
 const OpenSourcePage = lazy(() =>
   import('./pages/OpenSourcePage').then((module) => ({ default: module.OpenSourcePage })),
 )
@@ -72,6 +75,7 @@ export function AppRoutes() {
         <Route path="/workspace" element={<Suspense fallback={<RouteLoading />}><WorkspacePage /></Suspense>} />
         <Route path="/evaluate" element={<Suspense fallback={<RouteLoading />}><EvaluatePage /></Suspense>} />
         <Route path="/skills" element={<Suspense fallback={<RouteLoading />}><SkillsPage /></Suspense>} />
+        <Route path="/skills/catalog" element={<Suspense fallback={<RouteLoading />}><SkillCatalogPage /></Suspense>} />
         <Route path="/open-source" element={<Suspense fallback={<RouteLoading />}><OpenSourcePage /></Suspense>} />
         <Route path="/roadmap" element={<Suspense fallback={<RouteLoading />}><RoadmapPage /></Suspense>} />
         <Route path="/enterprise" element={<Suspense fallback={<RouteLoading />}><EnterprisePage /></Suspense>} />
