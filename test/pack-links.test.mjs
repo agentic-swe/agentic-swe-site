@@ -5,7 +5,14 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { capabilityEvidence, linkedPackPaths, packRefMismatch, releaseMembership } from '../scripts/sync-catalog-counts.mjs'
+import {
+  capabilityEvidence,
+  linkedPackPaths,
+  packRefMismatch,
+  parsePackVersion,
+  releaseMembership,
+  resolveRelease,
+} from '../scripts/sync-catalog-counts.mjs'
 import { DOCS_REF, PACK_DOCS } from '../src/data/pack-docs.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -32,9 +39,10 @@ test('linked pack paths cover canonical docs, evidence paths, and literal pack U
  * A pack checkout that satisfies the sync check: every linked path, the files
  * pack facts read, a claims-lint.cjs built from the site's mirror, and a release
  * tag holding exactly the evidence paths pack-release.ts lists. `released`
- * overrides which evidence paths are committed at the tag; `tag: false` skips it.
+ * overrides which evidence paths are committed at the tag; `tag: false` skips it;
+ * `tags` replaces the default v<version> tag with that list.
  */
-function fakePack({ version, branch = DOCS_REF, lintSource, released = currentRelease().paths, tag = true } = {}) {
+function fakePack({ version, branch = DOCS_REF, lintSource, released = currentRelease().paths, tag = true, tags } = {}) {
   const pack = fs.mkdtempSync(path.join(os.tmpdir(), 'site-pack-'))
   const write = (rel, body) => {
     fs.mkdirSync(path.dirname(path.join(pack, rel)), { recursive: true })
@@ -65,14 +73,15 @@ function fakePack({ version, branch = DOCS_REF, lintSource, released = currentRe
   const mainOnly = capabilityEvidence().filter((rel) => !released.includes(rel))
   if (mainOnly.length) git('rm', '-q', '--cached', '--', ...mainOnly)
   git('-c', 'user.name=site-test', '-c', 'user.email=site-test@example.invalid', 'commit', '-q', '-m', 'fake pack')
-  if (tag) git('tag', `v${version ?? facts.version}`)
+  for (const name of tags ?? (tag ? [`v${version ?? facts.version}`] : [])) git('tag', name)
   return pack
 }
 
-function currentRelease() {
-  const src = fs.readFileSync(path.join(root, 'src/data/pack-release.ts'), 'utf8')
+function currentRelease(src = fs.readFileSync(path.join(root, 'src/data/pack-release.ts'), 'utf8')) {
   return {
     tag: /tag: '([^']+)'/.exec(src)[1],
+    packVersion: /packVersion: '([^']+)'/.exec(src)[1],
+    status: /status: '([^']+)'/.exec(src)[1],
     paths: [.../evidencePaths: \[([^\]]*)\]/.exec(src)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]),
   }
 }
@@ -194,15 +203,118 @@ test('release membership comes from the tag: main-only evidence is not listed', 
   }
 })
 
-test('sync check fails when the release tag is missing from the pack checkout', () => {
+test('sync check fails when the pack checkout has no release tags at all', () => {
   const pack = fakePack({ tag: false })
   try {
     const run = check(pack)
     assert.equal(run.status, 1)
-    assert.match(run.stderr, new RegExp(`RELEASE-TAG-MISSING: ${currentRelease().tag.replace(/\./g, '\\.')} `))
+    assert.match(run.stderr, /RELEASE-TAG-MISSING: no stable release tag at or below \S+ in the pack checkout/)
+    assert.match(run.stderr, /fetch --depth 1 origin '\+refs\/tags\/v\*:refs\/tags\/v\*'/)
   } finally {
     fs.rmSync(pack, { recursive: true, force: true })
   }
+})
+
+test('the release is the highest stable tag at or below the pack version; a pre-release tag never is', () => {
+  const cases = [
+    { name: 'tag exists', version: '4.0.0', tags: ['v3.4.0', 'v4.0.0'], want: { tag: 'v4.0.0', status: 'released' } },
+    { name: 'bumped, unreleased', version: '4.0.0', tags: ['v3.3.1', 'v3.4.0'], want: { tag: 'v3.4.0', status: 'unreleased' } },
+    { name: 'rc, rc tag exists', version: '4.0.0-rc.1', tags: ['v3.4.0', 'v4.0.0-rc.1'], want: { tag: 'v3.4.0', status: 'prerelease' } },
+    { name: 'rc, no rc tag', version: '4.0.0-rc.2', tags: ['v3.4.0', 'v4.0.0-rc.1'], want: { tag: 'v3.4.0', status: 'prerelease' } },
+    { name: 'higher tags ignored', version: '4.0.0', tags: ['v3.4.0', 'v4.0.1', 'v10.0.0'], want: { tag: 'v3.4.0', status: 'unreleased' } },
+    { name: 'numeric order', version: '3.11.0', tags: ['v3.9.0', 'v3.10.0'], want: { tag: 'v3.10.0', status: 'unreleased' } },
+  ]
+  for (const { name, version, tags, want } of cases) {
+    const pack = fakePack({ tags })
+    try {
+      assert.deepEqual(resolveRelease(version, pack), { ...want, packVersion: version }, name)
+    } finally {
+      fs.rmSync(pack, { recursive: true, force: true })
+    }
+  }
+})
+
+test('the release resolver fails closed on an invalid version or with only a pre-release tag', () => {
+  const pack = fakePack({ tags: ['v4.0.0-rc.1'] })
+  try {
+    assert.match(resolveRelease('4.0.0-rc.1', pack).error, /^RELEASE-TAG-MISSING: no stable release tag at or below 4\.0\.0-rc\.1/)
+    assert.match(resolveRelease('4.0.0', pack).error, /^RELEASE-TAG-MISSING/)
+    for (const bad of ['4.0', '4.0.0-foo', '4.0.0-rc', 'v4.0.0', '', undefined, null]) {
+      assert.match(resolveRelease(bad, pack).error, /^PACK-VERSION-INVALID/, String(bad))
+      assert.equal(parsePackVersion(bad), null, String(bad))
+    }
+    assert.deepEqual(parsePackVersion('4.0.0-rc.1'), { core: [4, 0, 0], prerelease: 'rc.1' })
+    assert.deepEqual(parsePackVersion('3.4.0'), { core: [3, 4, 0], prerelease: null })
+  } finally {
+    fs.rmSync(pack, { recursive: true, force: true })
+  }
+})
+
+/** Run the sync, then the check, in a scratch copy of the site against `pack`; return the generated release module. */
+function syncInScratchSite(pack) {
+  // realpath: the script only runs as a CLI when argv[1] equals its resolved module path.
+  const site = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'site-copy-')))
+  try {
+    for (const dir of ['scripts', 'src']) fs.cpSync(path.join(root, dir), path.join(site, dir), { recursive: true })
+    const run = (...args) =>
+      spawnSync(process.execPath, [path.join(site, 'scripts/sync-catalog-counts.mjs'), ...args], {
+        cwd: site,
+        env: { PATH: process.env.PATH, AGENTIC_SWE_PACK: pack },
+        encoding: 'utf8',
+      })
+    const sync = run()
+    assert.equal(sync.status, 0, sync.stderr)
+    assert.match(sync.stdout, /UPDATED: src\/data\/pack-release\.ts/, 'the sync did not run or wrote nothing')
+    const recheck = run('--check')
+    assert.equal(recheck.status, 0, recheck.stderr)
+    return {
+      release: currentRelease(fs.readFileSync(path.join(site, 'src/data/pack-release.ts'), 'utf8')),
+      facts: fs.readFileSync(path.join(site, 'src/data/pack-facts.ts'), 'utf8'),
+    }
+  } finally {
+    fs.rmSync(site, { recursive: true, force: true })
+  }
+}
+
+test('a pack version bumped before its tag exists syncs to the last release, labelled unreleased', () => {
+  const pack = fakePack({ version: '4.0.0', tags: [currentRelease().tag] })
+  try {
+    const { release, facts } = syncInScratchSite(pack)
+    assert.equal(release.tag, currentRelease().tag)
+    assert.equal(release.status, 'unreleased')
+    assert.equal(release.packVersion, '4.0.0')
+    assert.match(facts, /version: '4\.0\.0'/)
+  } finally {
+    fs.rmSync(pack, { recursive: true, force: true })
+  }
+})
+
+test('an rc pack version syncs to the last stable release, labelled prerelease', () => {
+  const pack = fakePack({ version: '4.0.0-rc.1', tags: [currentRelease().tag, 'v4.0.0-rc.1'] })
+  try {
+    const { release } = syncInScratchSite(pack)
+    assert.equal(release.tag, currentRelease().tag)
+    assert.equal(release.status, 'prerelease')
+    assert.equal(release.packVersion, '4.0.0-rc.1')
+  } finally {
+    fs.rmSync(pack, { recursive: true, force: true })
+  }
+})
+
+test('once the tag exists the sync presents it as released', () => {
+  const pack = fakePack({ version: '4.0.0', tags: [currentRelease().tag, 'v4.0.0-rc.1', 'v4.0.0'] })
+  try {
+    const { release } = syncInScratchSite(pack)
+    assert.deepEqual([release.tag, release.status, release.packVersion], ['v4.0.0', 'released', '4.0.0'])
+  } finally {
+    fs.rmSync(pack, { recursive: true, force: true })
+  }
+})
+
+test('CI fetches every release tag, not only v<pack version>', () => {
+  const ci = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8')
+  assert.match(ci, /fetch --depth 1 origin '\+refs\/tags\/v\*:refs\/tags\/v\*'/)
+  assert.doesNotMatch(ci, /origin tag "v\$version"/)
 })
 
 test('sync check fails when an item moves into or out of the release', () => {

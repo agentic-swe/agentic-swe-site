@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { after, test } from 'node:test'
 import { htmlToLines } from '../scripts/site-text.mjs'
+import { parsePackVersion } from '../scripts/sync-catalog-counts.mjs'
 import { DOCS_REF } from '../src/data/pack-docs.js'
 import { closeRenderer, loadModule, renderRoute, root } from './helpers/render.mjs'
 
@@ -42,9 +43,33 @@ test('generated modules say so and match the pinned docs ref', async () => {
   for (const rel of GENERATED) assert.match(fs.readFileSync(path.join(root, rel), 'utf8'), /DO NOT EDIT BY HAND/, rel)
   const { PACK_FACTS } = await facts()
   assert.equal(PACK_FACTS.ref, DOCS_REF, 'pack-facts.ts was generated from a different ref; run npm run sync:counts')
-  assert.match(PACK_FACTS.version, /^\d+\.\d+\.\d+$/)
+  assert.ok(parsePackVersion(PACK_FACTS.version), PACK_FACTS.version)
   const { PACK_RELEASE } = await loadModule('/src/data/pack-release.ts')
-  assert.equal(PACK_RELEASE.tag, `v${PACK_FACTS.version}`, 'pack-release.ts was generated for a different version; run npm run sync:counts')
+  assert.equal(PACK_RELEASE.packVersion, PACK_FACTS.version, 'pack-release.ts was generated for a different version; run npm run sync:counts')
+  assert.match(PACK_RELEASE.tag, /^v\d+\.\d+\.\d+$/, 'the release tag is a stable tag')
+  const expected = parsePackVersion(PACK_FACTS.version).prerelease
+    ? 'prerelease'
+    : PACK_RELEASE.tag === `v${PACK_FACTS.version}`
+      ? 'released'
+      : 'unreleased'
+  assert.equal(PACK_RELEASE.status, expected)
+})
+
+test('the release label never calls a pre-release or an untagged version the release', async () => {
+  const { releaseLabel } = await loadModule('/src/data/project-status.ts')
+  assert.equal(releaseLabel({ packVersion: '3.4.0', status: 'released' }, 'main'), 'latest release, the pack version at main')
+  assert.equal(
+    releaseLabel({ packVersion: '4.0.0', status: 'unreleased' }, 'main'),
+    'latest release; main is at v4.0.0, not released yet',
+  )
+  const rc = releaseLabel({ packVersion: '4.0.0-rc.1', status: 'prerelease' }, 'main')
+  assert.equal(rc, 'latest stable release; main is at v4.0.0-rc.1, a pre-release')
+})
+
+test('pages that say "in version X" use the latest stable release tag', async () => {
+  const { SOURCE_VERSION } = await loadModule('/src/data/project-status.ts')
+  const { PACK_RELEASE } = await loadModule('/src/data/pack-release.ts')
+  assert.equal(`v${SOURCE_VERSION}`, PACK_RELEASE.tag)
 })
 
 test('no source file or index.html hard-codes a generated version or count', async () => {
@@ -70,14 +95,17 @@ test('the drift scan catches a hand-typed version and count', async () => {
 })
 
 test('the hero proof strip shows the generated values and links the pack at DOCS_REF', async () => {
-  const { PACK_FACTS, PACK_VERSION, CATALOG_COUNTS } = await facts()
+  const { PACK_FACTS, CATALOG_COUNTS } = await facts()
+  const { PACK_RELEASE } = await loadModule('/src/data/pack-release.ts')
+  const { releaseLabel } = await loadModule('/src/data/project-status.ts')
   const html = await renderRoute('/')
   const strip = /<ul class="hero__proof"[\s\S]*?<\/ul>/.exec(html)?.[0]
   assert.ok(strip, 'proof strip not rendered')
   const text = htmlToLines(strip).map((l) => l.line)
-  for (const value of [String(PACK_FACTS.tracks.length), String(CATALOG_COUNTS.total), String(PACK_FACTS.skills.active), `v${PACK_VERSION}`]) {
+  for (const value of [String(PACK_FACTS.tracks.length), String(CATALOG_COUNTS.total), String(PACK_FACTS.skills.active), PACK_RELEASE.tag]) {
     assert.ok(text.some((line) => line.startsWith(`${value} `)), `proof strip is missing ${value}`)
   }
+  assert.ok(text.some((line) => line === `${PACK_RELEASE.tag} ${releaseLabel()}`), 'the version item labels the release tag')
   assert.ok(text.some((line) => line.includes(PACK_FACTS.receiptFixture)))
   const links = [...strip.matchAll(/href="([^"]+)"/g)].map((m) => m[1])
   assert.equal(links.length, 5)
