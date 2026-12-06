@@ -38,6 +38,7 @@ const EnterprisePage = lazy(() =>
 const CommunityPage = lazy(() =>
   import('./pages/CommunityPage').then((module) => ({ default: module.CommunityPage })),
 )
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })))
 const BlogPage = lazy(() => import('./pages/BlogPage').then((module) => ({ default: module.BlogPage })))
 const BlogPostPage = lazy(() =>
   import('./pages/BlogPostPage').then((module) => ({ default: module.BlogPostPage })),
@@ -84,6 +85,7 @@ export function AppRoutes() {
         <Route path="/roadmap" element={<Suspense fallback={<RouteLoading />}><RoadmapPage /></Suspense>} />
         <Route path="/enterprise" element={<Suspense fallback={<RouteLoading />}><EnterprisePage /></Suspense>} />
         <Route path="/community" element={<Suspense fallback={<RouteLoading />}><CommunityPage /></Suspense>} />
+        <Route path="/privacy" element={<Suspense fallback={<RouteLoading />}><PrivacyPage /></Suspense>} />
         <Route path="/blog" element={<Suspense fallback={<RouteLoading />}><BlogPage /></Suspense>} />
         <Route path="/blog/:slug" element={<Suspense fallback={<RouteLoading />}><BlogPostPage /></Suspense>} />
       </Route>

@@ -85,6 +85,7 @@ export function PageShell() {
               <Link to="/capabilities">Capabilities</Link>
               <Link to="/workspace">Workspace demo</Link>
               <Link to="/support">Support</Link>
+              <Link to="/privacy">Privacy</Link>
               <a href={sitemapHref}>Sitemap</a>
             </nav>
             <nav aria-label="News">

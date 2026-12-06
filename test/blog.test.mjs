@@ -182,14 +182,17 @@ test('rss feed rejects an invalid post date', () => {
   }
 })
 
-/** Source the site ships or builds from; tests and the claims-rule mirror are excluded. */
+/** Detectors name the trackers they reject, so they are not shipped source. */
+const DETECTORS = new Set(['scripts/claims-rules.mjs', 'scripts/third-party-check.mjs'])
+
+/** Source the site ships or builds from; tests and the detectors are excluded. */
 function shippedSources() {
   const out = ['index.html', 'vite.config.ts', 'package.json']
   const walk = (dir) => {
     for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
       const rel = path.join(dir, entry.name)
       if (entry.isDirectory()) walk(rel)
-      else if (/\.(?:ts|tsx|js|mjs|md|css|html|json)$/.test(entry.name)) out.push(rel)
+      else if (/\.(?:ts|tsx|js|mjs|md|css|html|json)$/.test(entry.name) && !DETECTORS.has(rel)) out.push(rel)
     }
   }
   walk('src')

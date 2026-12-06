@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { assertInternalRouteCoverage, assertOriginSync, assertResponsiveCss, assertSetupHosts } from './audit-checks.mjs'
 import { escapeHtml } from './emit-route-pages.mjs'
 import { formatFindings, headUnits, lintUnits } from './site-claims.mjs'
-import { absoluteRouteUrl, publicRoutes, readRegistrySource } from './site-routes.mjs'
+import { SITE_ORIGIN, absoluteRouteUrl, publicRoutes, readRegistrySource } from './site-routes.mjs'
+import { thirdPartyFindings } from './third-party-check.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -68,9 +69,11 @@ if (!fs.existsSync(distIndex)) {
   const rssPath = path.join(root, 'dist/rss.xml')
   const rss = fs.existsSync(rssPath) ? fs.readFileSync(rssPath, 'utf8') : ''
   if (!rss.includes(`<link>${absoluteRouteUrl('/blog', base)}</link>`)) missing.push('rss feed')
+  const thirdParty = thirdPartyFindings(path.join(root, 'dist'), { origin: SITE_ORIGIN })
+  if (thirdParty.length) fail(`third-party request or tracker in dist/ (PD-70):\n${thirdParty.join('\n')}`)
   if (missing.length) fail(`generated route audit failed:\n${missing.join('\n')}`)
-  else if (!claims.length) {
-    console.log(`audit: ${routes.length} routes, sitemap, robots, RSS feed, and head claims checked under dist/ (base ${base})`)
+  else if (!claims.length && !thirdParty.length) {
+    console.log(`audit: ${routes.length} routes, sitemap, robots, RSS feed, head claims, and same-origin loads checked under dist/ (base ${base})`)
   }
 }
 
