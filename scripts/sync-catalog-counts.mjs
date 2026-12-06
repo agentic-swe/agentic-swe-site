@@ -285,18 +285,50 @@ function siteSources(dir = path.join(SITE_ROOT, 'src')) {
 
 const EVIDENCE_FILES = ['src/data/capabilities.ts', 'src/data/positioning.ts'];
 
+function markdownSources(dir = path.join(SITE_ROOT, 'src/content')) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const abs = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...markdownSources(abs));
+    else if (entry.name.endsWith('.md')) out.push(fs.readFileSync(abs, 'utf8'));
+  }
+  return out;
+}
+
+const PACK_MAIN_URL = /https:\/\/github\.com\/agentic-swe\/agentic-swe\/(?:blob|tree)\/main\/([^\s)<>"'#?]+)/g;
+
 /**
- * Pack-relative paths the site links: canonical docs, `evidence: '...'` entries
- * in the capability and positioning data, and every literal packFileUrl('...') /
- * packTreeUrl('...') call under src/.
+ * Pack paths the mirrored markdown links, as src/docs/resolveDocHref.ts renders
+ * them: absolute pack URLs and `../` links to files other than markdown (a
+ * markdown target becomes an in-site doc route instead).
+ */
+export function markdownPackPaths(markdown) {
+  const paths = new Set();
+  const add = (rel) => {
+    const clean = decodeURIComponent(rel).replace(/\/+$/, '');
+    if (clean && !/\.md$/i.test(clean)) paths.add(clean);
+  };
+  for (const m of markdown.matchAll(PACK_MAIN_URL)) add(m[1]);
+  for (const m of markdown.matchAll(/\]\(\s*<?(\.\.\/[^)\s>#?]+)/g)) add(m[1].replace(/^\.\.\/(?:\.\.\/)?/, ''));
+  return paths;
+}
+
+/**
+ * Pack-relative paths the site links: canonical docs, the receipt fixture,
+ * `evidence: '...'` entries in the capability and positioning data, every
+ * literal packFileUrl('...') / packTreeUrl('...') call under src/, and pack
+ * links in the mirrored markdown under src/content/.
  */
 export function linkedPackPaths(
   evidenceSource = EVIDENCE_FILES.map((rel) => fs.readFileSync(path.join(SITE_ROOT, rel), 'utf8')).join('\n'),
   source = siteSources().join('\n'),
+  markdown = markdownSources().join('\n'),
 ) {
   const paths = new Set(Object.values(PACK_DOCS).map((doc) => doc.path));
+  paths.add(RECEIPT_FIXTURE.replace(/\/+$/, ''));
   for (const m of evidenceSource.matchAll(/\b(?:evidence|tests):\s*'([^']+)'/g)) paths.add(m[1]);
   for (const m of source.matchAll(/\bpack(?:File|Tree)Url\(\s*'([^']+)'/g)) paths.add(m[1].replace(/\/+$/, ''));
+  for (const rel of markdownPackPaths(markdown)) paths.add(rel);
   return [...paths].sort();
 }
 

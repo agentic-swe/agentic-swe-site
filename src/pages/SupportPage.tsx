@@ -27,13 +27,13 @@ const GROUPS: Group[] = [
               Install from the root of the repository you have open, then reopen the assistant in that same
               directory:
             </p>
-            <pre>{`agentic-swe setup --host claude-code`}</pre>
+            <pre tabIndex={0}>{`agentic-swe setup --host claude-code`}</pre>
             <p>
               On Claude Code, commands resolve from the enabled plugin. If you are already inside Claude Code and
               setup cannot call the CLI, add the marketplace and install the plugin. <code>/install</code> only
               finishes a missed policy merge. It is not the setup step for other hosts.
             </p>
-            <pre>
+            <pre tabIndex={0}>
               {`/plugin marketplace add agentic-swe/agentic-swe
 /plugin install agentic-swe@agentic-swe-catalog`}
             </pre>
@@ -49,7 +49,7 @@ const GROUPS: Group[] = [
         fix: (
           <>
             <p>One command from the repository root, then reload the editor if it was already open:</p>
-            <pre>{`agentic-swe setup --host <host>`}</pre>
+            <pre tabIndex={0}>{`agentic-swe setup --host <host>`}</pre>
             <p>
               Host ids: <code>cursor</code>, <code>codex</code>, <code>opencode</code>, <code>antigravity</code>,{' '}
               <code>windsurf</code>, <code>kiro</code>, <code>copilot</code>, <code>vscode</code>. Then run{' '}
@@ -69,7 +69,7 @@ const GROUPS: Group[] = [
         fix: (
           <>
             <p>From the repository root:</p>
-            <pre>
+            <pre tabIndex={0}>
               {`agentic-swe doctor
 agentic-swe host-parity`}
             </pre>
@@ -195,7 +195,7 @@ agentic-swe host-parity`}
               Major releases can change <code>state.json</code> or the state machine. From a checkout of the
               pack repository, run the migration dry-run first, then apply it:
             </p>
-            <pre>
+            <pre tabIndex={0}>
               {`node scripts/migrate-work-state.js
 node scripts/migrate-work-state.js --apply`}
             </pre>

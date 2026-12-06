@@ -12,6 +12,10 @@ npm ci
 npm run dev
 ```
 
+## Checks
+
+`npm test` runs the route, link, claims, and generated-fact tests with no browser and no network. `npm run test:browser` builds the site into a temp dir, serves it on loopback, and drives the installed Google Chrome (or `CHROME_PATH`): an axe scan of every route at mobile, tablet, and desktop widths with no serious or critical violations, keyboard-only navigation, and layout at each width. Requests to any other host are blocked. CI runs both.
+
 ## Blog
 
 Posts are markdown files in `src/content/blog/<slug>.md`, registered newest first in `src/blog/posts.js` (slug, title, date, description). The build emits a page for each post, adds it to `sitemap.xml`, and writes the RSS feed to `rss.xml`. Posts pass the same claims check as the rest of the site.

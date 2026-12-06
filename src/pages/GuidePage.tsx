@@ -119,7 +119,7 @@ export function GuidePage() {
         default, appends <code>.worklogs/</code> to <code>.gitignore</code>. Pass <code>--no-gitignore</code> when
         those work records should be committed.
       </p>
-      <pre>
+      <pre tabIndex={0}>
         {`curl -fsSL https://raw.githubusercontent.com/agentic-swe/agentic-swe/main/install.sh | bash
 "$HOME/.local/bin/agentic-swe" setup --host claude-code --target "$PWD" --yes`}
       </pre>
@@ -131,7 +131,7 @@ export function GuidePage() {
         Claude Code session, <code>/install</code> still merges policy and asks whether to gitignore{' '}
         <code>.worklogs/</code>. Then start work:
       </p>
-      <pre>{`/work Add retry logic to the API client`}</pre>
+      <pre tabIndex={0}>{`/work Add retry logic to the API client`}</pre>
       <p>
         When the run reaches <code>approval-wait</code>, a person reviews the PR. Approval, changes, or rejection
         are recorded. After approval the workflow can continue to <code>completed</code> and proceed to merge.
@@ -338,20 +338,20 @@ export function GuidePage() {
       <h2 id="examples">Examples</h2>
       <p>These are illustrative shapes, not recorded transcripts.</p>
       <h3>Bug fix, lean track</h3>
-      <pre>/work Fix the off-by-one error in pagination logic in src/api/list.py</pre>
+      <pre tabIndex={0}>/work Fix the off-by-one error in pagination logic in src/api/list.py</pre>
       <p>
         Runs <code>feasibility</code> → <code>lean-track-check</code> → <code>lean-track-implementation</code> →{' '}
         <code>validation</code> → <code>pr-creation</code> → <code>approval-wait</code>. Resume with{' '}
         <code>/work &lt;id&gt;</code> once the PR is reviewed.
       </p>
       <h3>New feature, rigorous track</h3>
-      <pre>/work Add rate limiting middleware to the Express API with Redis backing</pre>
+      <pre tabIndex={0}>/work Add rate limiting middleware to the Express API with Redis backing</pre>
       <p>
         Multi-file scope and a new dependency usually yield <strong>complex</strong>, which adds the design
         panel, <code>design-review</code>, <code>code-review</code>, and <code>permissions-check</code>.
       </p>
       <h3>Plan without building</h3>
-      <pre>/plan-only Evaluate adding OAuth2 to the public API</pre>
+      <pre tabIndex={0}>/plan-only Evaluate adding OAuth2 to the public API</pre>
       <p>
         Stops after the planning phases. No implementation branch is created unless you start a new{' '}
         <code>/work</code>. More: <Link to="/docs/examples">examples collection</Link>.

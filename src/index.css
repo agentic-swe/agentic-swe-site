@@ -26,7 +26,8 @@
   --text-primary: var(--frost);
   --text-body: #a9bcb8;
   --text-muted: #75898a;
-  --text-faint: #4f6165;
+  /* Faint text still needs 4.5:1 on --graphite-raised (WCAG 1.4.3); nothing darker than muted passes. */
+  --text-faint: var(--text-muted);
 
   /* Lines */
   --line: #1e2a31;
@@ -1175,7 +1176,7 @@ main,
 }
 
 .topology__step--review .topology__step-tag {
-  color: #8c86ffb0;
+  color: var(--memory-violet);
 }
 
 .topology__step--terminal {
@@ -3232,6 +3233,11 @@ main,
 .workspace-gate {
   border-color: color-mix(in srgb, var(--human-gate) 45%, var(--line));
   background: color-mix(in srgb, var(--human-gate) 12%, var(--surface-panel));
+}
+
+.workspace-gate .workspace-kicker,
+.workspace-gate .workspace-facts dt {
+  color: var(--text-body);
 }
 
 .workspace-gate__state {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { DOC_REGISTRY, isDocSlug, type DocSlug } from '../docs/registry'
+import { DOC_REGISTRY, isDocSlug, type DocMeta, type DocSlug } from '../docs/registry'
 import { MarkdownBody } from '../docs/MarkdownBody'
 
 /**
@@ -60,11 +60,6 @@ export function DocPage() {
   // Only content belonging to the slug currently in the URL may render.
   const markdown = loaded?.slug === docSlug ? loaded.markdown : undefined
 
-  const title = useMemo(
-    () => (markdown === undefined ? null : leadingTitle(markdown)),
-    [markdown],
-  )
-
   if (!slug || !docSlug || !meta) {
     return <Navigate to="/documentation" replace />
   }
@@ -90,6 +85,13 @@ export function DocPage() {
       </main>
     )
   }
+
+  return <DocArticle meta={meta} markdown={markdown} />
+}
+
+/** A loaded document: header, body, and the see-also links. */
+export function DocArticle({ meta, markdown }: { meta: DocMeta; markdown: string }) {
+  const title = useMemo(() => leadingTitle(markdown), [markdown])
 
   return (
     <main id="main-content" className="page-main reveal visible doc-markdown-root doc-article">

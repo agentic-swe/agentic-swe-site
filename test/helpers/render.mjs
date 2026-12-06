@@ -68,6 +68,37 @@ export async function renderRoute(pathname) {
   )
 }
 
+const LOADING_MAIN = /<main id="main-content" class="route-loading"[\s\S]*?<\/main>/
+
+/**
+ * A route as a visitor sees it once its content has loaded. Doc and blog post
+ * pages fetch their markdown in the browser, so the server render shows the
+ * loading state; this swaps in the loaded view built from the same markdown.
+ */
+export async function renderLoadedRoute(pathname) {
+  const html = await renderRoute(pathname)
+  if (!LOADING_MAIN.test(html)) return html
+  let view
+  const doc = /^\/docs\/([^/]+)$/.exec(pathname)?.[1]
+  const post = /^\/blog\/([^/]+)$/.exec(pathname)?.[1]
+  if (doc) {
+    const { DOC_REGISTRY } = await loadModule('/src/docs/registry.ts')
+    const { DocArticle } = await loadModule('/src/pages/DocPage.tsx')
+    const meta = DOC_REGISTRY[doc]
+    const markdown = fs.readFileSync(path.join(root, 'src/pages', meta.globKey), 'utf8')
+    view = React.createElement(DocArticle, { meta, markdown })
+  } else if (post) {
+    const { BLOG_POSTS } = await loadModule('/src/blog/posts.js')
+    const { BlogPostView } = await loadModule('/src/pages/BlogPostPage.tsx')
+    const markdown = fs.readFileSync(path.join(root, 'src/content/blog', `${post}.md`), 'utf8')
+    view = React.createElement(BlogPostView, { post: BLOG_POSTS.find((p) => p.slug === post), markdown })
+  } else {
+    throw new Error(`${pathname} rendered its loading state and has no loaded view`)
+  }
+  const loaded = await renderToHtml(React.createElement(MemoryRouter, { initialEntries: [pathname] }, view))
+  return html.replace(LOADING_MAIN, () => loaded)
+}
+
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'", nbsp: ' ' }
 
 export function decodeEntities(text) {

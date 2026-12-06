@@ -186,16 +186,33 @@ function CodeBlock({ children, className }: ComponentPropsWithoutRef<'pre'> & Ex
   const code = childrenText(children)
   return (
     <div className="doc-code">
-      <pre className={className}>{children}</pre>
+      {/* Code scrolls sideways; a tab stop lets keyboard users scroll it. */}
+      <pre className={className} tabIndex={0}>{children}</pre>
       {code.trim() ? <CopyCodeButton value={code} /> : null}
     </div>
   )
 }
 
+type HastNode = { type: string; tagName?: string; value?: string; children?: HastNode[] }
+
+function hastText(node: HastNode): string {
+  if (node.type === 'text') return node.value ?? ''
+  return (node.children ?? []).map(hastText).join('')
+}
+
+/** Header cell text, so each table region on a page has its own name. */
+function tableColumns(table: HastNode | undefined): string {
+  const head = table?.children?.find((child) => child.tagName === 'thead')
+  const row = head?.children?.find((child) => child.tagName === 'tr')
+  const cells = (row?.children ?? []).filter((child) => child.tagName === 'th')
+  return cells.map((cell) => hastText(cell).trim()).filter(Boolean).join(', ')
+}
+
 /** Wide markdown tables scroll inside a keyboard-reachable region instead of the page. */
-function DataTable({ children, className }: ComponentPropsWithoutRef<'table'> & ExtraProps) {
+function DataTable({ children, className, node }: ComponentPropsWithoutRef<'table'> & ExtraProps) {
+  const columns = tableColumns(node)
   return (
-    <div className="doc-table" role="region" aria-label="Table" tabIndex={0}>
+    <div className="doc-table" role="region" aria-label={columns ? `Table: ${columns}` : 'Table'} tabIndex={0}>
       <table className={className}>{children}</table>
     </div>
   )

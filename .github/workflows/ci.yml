@@ -52,3 +52,7 @@ jobs:
 
       - name: Audit generated site
         run: npm run audit
+
+      # Uses the Google Chrome preinstalled on ubuntu-latest; nothing is downloaded.
+      - name: Browser checks (axe, keyboard, viewports)
+        run: npm run test:browser
