@@ -125,16 +125,16 @@ export const SKILLS_CAPABILITIES: CapabilitySet = {
 export const ENTERPRISE_CAPABILITIES: CapabilitySet = {
   available: [
     {
-      label: 'Self-hosted install with per-tenant store paths',
+      label: 'Per-tenant store paths for a self-hosted install',
       detail:
-        "The engine runs on your machines and in your CI; this project hosts nothing. Each pilot tenant's store resolves to its own directory, and a tenant id that would escape the store root is refused.",
+        "The engine runs on your machines and in your CI; this project hosts nothing. A helper resolves each pilot tenant's store to its own directory and refuses a tenant id that would escape the store root. It is tested as library behaviour; the CLI and work engine do not apply it at runtime. Keep each tenant's store on its own volume, under its own OS user and file permissions.",
       evidence: 'scripts/lib/deployment/modes.cjs',
       tests: 'test/deployment-modes.test.js',
     },
     {
       label: 'Private-runner allow-list profile',
       detail:
-        'A profile for your own CI runners admits only listed environment variables, drops secret-named ones, and denies network hosts that are not on its allow-list. It is a tested library helper that the engine does not apply on its own yet, and it is a process-level allow-list: isolating the runner stays with your CI provider.',
+        "A profile for your own CI runners admits only listed environment variables, drops secret-named ones, and denies network hosts that are not on its allow-list. It is tested as library behaviour; the CLI and work engine do not apply it at runtime, so installing the pack filters neither an agent's environment nor its network. Enforce the same environment and egress allow-lists at your runner and network. It is a process-level allow-list: isolating the runner stays with your CI provider.",
       evidence: 'scripts/lib/deployment/modes.cjs',
       tests: 'test/deployment-modes.test.js',
     },
@@ -167,7 +167,8 @@ export const ENTERPRISE_CAPABILITIES: CapabilitySet = {
     },
     {
       label: 'Hybrid deployment with a remote service',
-      detail: 'Planned — not implemented. Only a fail-closed check against a test stub exists.',
+      detail:
+        'Planned — not implemented. A fail-closed check is tested as library behaviour against a stub remote only; the engine never contacts a remote. Enforce fail-closed at your network.',
     },
     { label: 'SSO and data-retention controls', detail: 'Planned — not implemented.' },
   ],

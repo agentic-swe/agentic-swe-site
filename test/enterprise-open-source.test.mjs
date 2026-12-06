@@ -53,6 +53,25 @@ test('managed and hybrid modes are Planned — not implemented, with no waitlist
   }
 })
 
+test('deployment-mode helpers read as library behaviour the engine does not apply, as the pack doc says', async () => {
+  const { ENTERPRISE_CAPABILITIES } = await loadModule('/src/data/capabilities.ts')
+  const helpers = ENTERPRISE_CAPABILITIES.available.filter((item) => item.evidence === 'scripts/lib/deployment/modes.cjs')
+  assert.equal(helpers.length, 2, 'tenant store paths and the private-runner profile')
+  for (const item of helpers) {
+    assert.match(item.detail, /tested as library behaviour; the CLI and work engine do not apply it at runtime/, item.label)
+    assert.match(item.detail, /\b(Enforce|Keep)\b[^.]*\b(runner|network|volume|OS user)\b/, `${item.label} names what the operator enforces`)
+  }
+  const hybrid = ENTERPRISE_CAPABILITIES.planned.find((item) => /^Hybrid\b/.test(item.label))
+  assert.match(hybrid.detail, /^Planned — not implemented\./)
+  assert.match(hybrid.detail, /tested as library behaviour against a stub remote only; the engine never contacts a remote/)
+
+  const html = await renderRoute('/enterprise')
+  const text = htmlToLines(html).map((l) => l.line).join('\n')
+  assert.ok(text.includes('so the pack does not enforce them at runtime. Enforce the equivalent at your runner, host, and network.'))
+  assert.ok(hrefs(html).includes(packFileUrl('test/deployment-modes-runtime-status.test.js')), 'links the runtime-status test')
+  assert.ok(hrefs(html).includes(packDocUrl(PACK_DOCS.deploymentModes)), 'links the deployment-modes doc')
+})
+
 test('available items say when they are on main only, from the generated release list', async () => {
   const React = (await import('react')).default
   const { AvailablePlanned } = await loadModule('/src/components/AvailablePlanned.tsx')

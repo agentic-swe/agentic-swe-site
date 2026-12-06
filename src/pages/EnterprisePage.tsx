@@ -1,7 +1,7 @@
 import { AvailablePlanned } from '../components/AvailablePlanned'
 import { PackDocCards } from '../components/PackDocLink'
 import { ENTERPRISE_CAPABILITIES } from '../data/capabilities'
-import { PACK_DOCS } from '../data/pack-docs.js'
+import { PACK_DOCS, packFileUrl } from '../data/pack-docs.js'
 
 export function EnterprisePage() {
   return (
@@ -11,7 +11,7 @@ export function EnterprisePage() {
       <p className="product-lede">
         Agentic SWE is an MIT-licensed engine you run yourself, on your machines and in your CI. This page lists
         only controls that are implemented and covered by tests in the repository. Each one links its code and
-        its tests.
+        its tests, and says when it is a library helper the engine does not apply at runtime.
       </p>
 
       <AvailablePlanned
@@ -24,6 +24,16 @@ export function EnterprisePage() {
       <section aria-labelledby="enterprise-limits">
         <h2 id="enterprise-limits">Documented limits</h2>
         <ul>
+          <li>
+            The deployment-mode helpers (tenant store paths, the private-runner profile, and the fail-closed check
+            against a stub remote) are tested as library behaviour. No CLI, hook, or work-engine code path loads
+            them, so the pack does not enforce them at runtime. Enforce the equivalent at your runner, host, and
+            network.{' '}
+            <a href={packFileUrl('test/deployment-modes-runtime-status.test.js')} target="_blank" rel="noopener noreferrer">
+              A test
+            </a>{' '}
+            fails if any non-test file starts loading them.
+          </li>
           <li>
             One pilot tenant per install. Access across tenants is denied, and serving several organisations from
             one install is out of scope.
