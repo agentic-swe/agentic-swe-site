@@ -11,6 +11,10 @@
  *
  * If AGENTIC_SWE_PACK is not set, defaults to "../agentic-swe" relative to repo root.
  *
+ * The check also fails when a pack path the site links (src/data/pack-docs.js
+ * PACK_DOCS, and `evidence:` paths in src/data/capabilities.ts) is missing from
+ * the pack checkout.
+ *
  * Cross-repo SoT note:
  *   The truth lives in the agentic-swe pack at agents/subagents/. This script reads it
  *   and propagates downstream. Run after the pack ships a new version.
@@ -20,6 +24,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PACK_DOCS } from '../src/data/pack-docs.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -175,11 +180,29 @@ function rewriteMarkers(filePath, counts) {
   return { status: 'changed', after };
 }
 
+const CAPABILITIES_FILE = 'src/data/capabilities.ts';
+
+/** Pack-relative paths the site links: canonical docs plus capability evidence. */
+export function linkedPackPaths(capabilitiesSource = fs.readFileSync(path.join(SITE_ROOT, CAPABILITIES_FILE), 'utf8')) {
+  const paths = new Set(Object.values(PACK_DOCS).map((doc) => doc.path));
+  for (const m of capabilitiesSource.matchAll(/\bevidence:\s*'([^']+)'/g)) paths.add(m[1]);
+  return [...paths].sort();
+}
+
+function missingPackPaths() {
+  return linkedPackPaths().filter((rel) => !fs.existsSync(path.join(PACK_ROOT, rel)));
+}
+
 function main() {
   const check = process.argv.includes('--check');
   const counts = computeCounts();
   let drift = false;
   let updates = 0;
+
+  for (const rel of missingPackPaths()) {
+    process.stderr.write(`MISSING-IN-PACK: ${rel} (linked by the site; fix the path or the pack)\n`);
+    drift = true;
+  }
 
   // TS data module
   const tsPath = path.join(SITE_ROOT, TS_DATA_FILE);
@@ -210,8 +233,8 @@ function main() {
     }
   }
 
-  if (check && drift) {
-    process.stderr.write('\nFix with: npm run sync:counts\n');
+  if (drift) {
+    process.stderr.write(check ? '\nFix with: npm run sync:counts\n' : '\nSome linked pack paths are missing.\n');
     process.exit(1);
   }
   if (!check) {
@@ -219,7 +242,10 @@ function main() {
   }
 }
 
-try { main(); } catch (err) {
-  process.stderr.write(`Error: ${err.message}\n`);
-  process.exit(1);
+const isCli = process.argv[1] && __filename === path.resolve(process.argv[1]);
+if (isCli) {
+  try { main(); } catch (err) {
+    process.stderr.write(`Error: ${err.message}\n`);
+    process.exit(1);
+  }
 }

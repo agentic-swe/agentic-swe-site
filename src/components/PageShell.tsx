@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import logoMarkSrc from '../assets/logo-mark.svg?url'
 import { SOURCE_REPO, SOURCE_VERSION } from '../data/project-status'
+import { PRIMARY_SECTIONS } from '../data/sections'
 import { AmbientBackground } from './AmbientBackground'
 import { SetupButton } from './SetupButton'
 
@@ -52,27 +53,17 @@ export function PageShell() {
               className={`nav-links${menuOpen ? ' open' : ''}`}
               onClick={() => setMenuOpen(false)}
             >
-              <NavLink to="/" end className={navClass}>
-                Home
-              </NavLink>
-              <NavLink to="/product" className={navClass}>
-                Product
-              </NavLink>
-              <NavLink to="/evaluate" className={navClass}>
-                Evaluate
-              </NavLink>
-              <NavLink to="/capabilities" className={navClass}>
-                Capabilities
-              </NavLink>
-              <NavLink to="/guide" className={navClass}>
-                How it works
-              </NavLink>
-              <NavLink to="/documentation" className={navClass}>
-                Docs
-              </NavLink>
-              <NavLink to="/workspace" className={navClass}>
-                Workspace
-              </NavLink>
+              {PRIMARY_SECTIONS.map((section) =>
+                section.to ? (
+                  <NavLink key={section.label} to={section.to} end={section.end} className={navClass}>
+                    {section.label}
+                  </NavLink>
+                ) : (
+                  <a key={section.label} href={section.href} target="_blank" rel="noopener noreferrer">
+                    {section.label}
+                  </a>
+                ),
+              )}
               <SetupButton className="nav-cta" />
             </div>
           </nav>
@@ -90,8 +81,8 @@ export function PageShell() {
               <p className="footer-nav-label">Evaluate</p>
               <Link to="/">Home</Link>
               <Link to="/evaluate">Project status</Link>
-              <Link to="/product">Product</Link>
-              <Link to="/documentation">Documentation</Link>
+              <Link to="/capabilities">Capabilities</Link>
+              <Link to="/workspace">Workspace demo</Link>
               <Link to="/support">Support</Link>
               <a href={sitemapHref}>Sitemap</a>
             </nav>

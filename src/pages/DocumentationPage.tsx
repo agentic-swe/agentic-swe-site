@@ -1,7 +1,18 @@
 import { useId, useMemo, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { PackDocCards } from '../components/PackDocLink'
+import { DOCS_REF, PACK_DOCS } from '../data/pack-docs.js'
 import { DOC_REGISTRY, type DocSlug } from '../docs/registry'
+
+const CANONICAL_DOCS = [
+  PACK_DOCS.readme,
+  PACK_DOCS.docsIndex,
+  PACK_DOCS.skillsCatalog,
+  PACK_DOCS.roadmap,
+  PACK_DOCS.adr,
+  PACK_DOCS.changelog,
+]
 
 type HubExtraCard = { to: string; title: string; description: string }
 
@@ -116,6 +127,7 @@ export function DocumentationPage() {
   const searchId = useId()
   const statusId = useId()
   const pathTitleId = useId()
+  const canonicalTitleId = useId()
   const groupIdBase = useId()
   const [query, setQuery] = useState('')
 
@@ -142,9 +154,20 @@ export function DocumentationPage() {
       <p className="section-label doc-hub__eyebrow">// documentation</p>
       <h1 className="doc-hub__title">Documentation</h1>
       <p className="hub-intro">
-        Every page renders the same markdown that ships in the repo. New here? Follow the beginner path. Unfamiliar
-        words are in the <Link to="/docs/glossary">glossary</Link>. Search the full set below.
+        The canonical documentation is versioned with the engine in the Agentic SWE repository. The guides below
+        walk through it on this site. New here? Follow the beginner path. Unfamiliar words are in the{' '}
+        <Link to="/docs/glossary">glossary</Link>. Search the full set below.
       </p>
+
+      <section className="doc-hub-canonical" aria-labelledby={canonicalTitleId}>
+        <h2 className="doc-hub-group-title" id={canonicalTitleId}>
+          Canonical docs in the repository
+        </h2>
+        <p className="doc-hub-canonical__ref">
+          Links point at the <code>{DOCS_REF}</code> ref of agentic-swe/agentic-swe.
+        </p>
+        <PackDocCards docs={CANONICAL_DOCS} />
+      </section>
 
       <section className="doc-hub-path" aria-labelledby={pathTitleId}>
         <h2 className="doc-hub-path__title" id={pathTitleId}>

@@ -1,4 +1,5 @@
-import { GITHUB_REPO_MAIN, MARKDOWN_FILE_TO_SLUG } from './registry'
+import { DOCS_REF, PACK_REPO } from '../data/pack-docs.js'
+import { MARKDOWN_FILE_TO_SLUG, PACK_BLOB_BASE } from './registry'
 
 const basenameKey = (pathOrName: string): string => {
   const noHash = pathOrName.split('#')[0] ?? pathOrName
@@ -59,9 +60,17 @@ function tryRewriteOurGithubMarkdownAbsolute(href: string): { to: string; extern
 
 function resolveRepoRelativeMarkdown(rest: string, hash: string): { to: string; external?: boolean } {
   if (!endsWithMarkdown(rest)) {
-    return { to: `${GITHUB_REPO_MAIN}/${rest}${hash}`, external: true }
+    return { to: `${PACK_BLOB_BASE}/${rest}${hash}`, external: true }
   }
   return hrefForMarkdownPath(rest, hash)
+}
+
+const PACK_MAIN_PREFIX = /^(https:\/\/github\.com\/agentic-swe\/agentic-swe\/(?:blob|tree))\/main(?=\/|$|#)/
+
+/** Bundled markdown hard-codes `main`; pack links follow DOCS_REF instead. */
+export function pinPackRef(href: string): string {
+  if (!href.startsWith(`${PACK_REPO}/`)) return href
+  return href.replace(PACK_MAIN_PREFIX, `$1/${DOCS_REF}`)
 }
 
 /**
@@ -79,7 +88,7 @@ export function resolveDocHref(href: string): { to: string; external?: boolean }
     }
     const rewritten = tryRewriteOurGithubMarkdownAbsolute(href)
     if (rewritten) return rewritten
-    return { to: href, external: true }
+    return { to: pinPackRef(href), external: true }
   }
 
   const hashIdx = href.indexOf('#')
