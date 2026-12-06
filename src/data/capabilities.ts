@@ -5,6 +5,8 @@ import { CATALOG_COUNTS, CATALOG_TOTAL } from './catalog-counts'
  *
  * An available item names the pack file (code, test, or document) that backs it;
  * `npm run sync:counts:check` fails when that path is missing from the pack.
+ * Whether the item is in the release or only on main is generated from
+ * the release tag (src/data/pack-release.ts), never typed by hand.
  * Planned items carry no dates, pricing, or commitments.
  */
 export type CapabilityItem = {
@@ -12,6 +14,8 @@ export type CapabilityItem = {
   detail?: string
   /** Pack path at DOCS_REF that backs an available item. */
   evidence?: string
+  /** Pack test file at DOCS_REF that exercises the item. */
+  tests?: string
 }
 
 export type CapabilitySet = {
@@ -117,15 +121,54 @@ export const SKILLS_CAPABILITIES: CapabilitySet = {
   ],
 }
 
+/** Tested enterprise controls (ADR-017, PD-62). Managed and hybrid stay Planned (PD-62 C3). */
 export const ENTERPRISE_CAPABILITIES: CapabilitySet = {
   available: [
     {
-      label: 'Self-hosted install',
-      detail: 'The engine runs on your machines and in your CI. This project hosts nothing.',
-      evidence: 'docs/adr/0017-enterprise-tenancy.md',
+      label: 'Self-hosted install with per-tenant store paths',
+      detail:
+        "The engine runs on your machines and in your CI; this project hosts nothing. Each pilot tenant's store resolves to its own directory, and a tenant id that would escape the store root is refused.",
+      evidence: 'scripts/lib/deployment/modes.cjs',
+      tests: 'test/deployment-modes.test.js',
+    },
+    {
+      label: 'Private-runner allow-list profile',
+      detail:
+        'A profile for your own CI runners admits only listed environment variables, drops secret-named ones, and denies network hosts that are not on its allow-list. It is a tested library helper that the engine does not apply on its own yet, and it is a process-level allow-list: isolating the runner stays with your CI provider.',
+      evidence: 'scripts/lib/deployment/modes.cjs',
+      tests: 'test/deployment-modes.test.js',
+    },
+    {
+      label: 'Organisation role bindings in the policy check',
+      detail:
+        'Org-scoped operations need a role binding stored on disk and checked by the policy decision point. A missing binding denies, a binding for another tenant does not apply, and grants supplied by the caller cannot raise access.',
+      evidence: 'scripts/lib/policy/org-rbac.cjs',
+      tests: 'test/policy-org-rbac.test.js',
+    },
+    {
+      label: 'Organisation memory shared inside one pilot tenant',
+      detail:
+        'Write tenant_id in .agentic-swe/tenant.json and set share_org_memory to share organisation and team memory inside that tenant only. Without the opt-in, memory stays local and private, and enabling it never turns private records public.',
+      evidence: 'scripts/lib/memory/org-share.cjs',
+      tests: 'test/org-share.test.js',
+    },
+    {
+      label: 'Private, team, and organisation skills',
+      detail:
+        'Skill visibility is enforced when the registry searches and lists, so private, team, and organisation skills never appear in public search, and a request cannot widen what it sees.',
+      evidence: 'scripts/lib/skills/skill-visibility.cjs',
+      tests: 'test/skill-registry-search-visibility.test.js',
     },
   ],
   planned: [
-    { label: 'Managed and hybrid deployment modes', detail: 'Planned — not implemented.' },
+    {
+      label: 'Managed control plane',
+      detail: 'Planned — not implemented. The pack has no managed plane; its threat model is written down as a documented limit.',
+    },
+    {
+      label: 'Hybrid deployment with a remote service',
+      detail: 'Planned — not implemented. Only a fail-closed check against a test stub exists.',
+    },
+    { label: 'SSO and data-retention controls', detail: 'Planned — not implemented.' },
   ],
 }

@@ -64,9 +64,21 @@ test('exemptions are exact, scoped to one route, and fail when stale', () => {
   for (const ex of SITE_CLAIM_EXEMPTIONS) assert.ok(ex.reason.length > 20, `exemption without a reason: ${ex.text}`)
 })
 
-test('every rendered public route, its metadata, and index.html pass the claims rules', async () => {
+test('every rendered public route, its metadata, index.html, and every docs markdown file pass the claims rules', async () => {
   const total = await catalogTotal()
   const findings = []
+  const React = (await import('react')).default
+  const { MemoryRouter } = await import('react-router-dom')
+  const { MarkdownBody } = await loadModule('/src/docs/MarkdownBody.tsx')
+  const docsDir = path.join(root, 'src/content/docs')
+  const docs = fs.readdirSync(docsDir, { recursive: true }).filter((f) => f.endsWith('.md'))
+  assert.ok(docs.length >= 30, `only ${docs.length} docs found`)
+  for (const rel of docs) {
+    const markdown = fs.readFileSync(path.join(docsDir, rel), 'utf8')
+    const html = await renderToHtml(React.createElement(MemoryRouter, null, React.createElement(MarkdownBody, { markdown })))
+    assert.ok(htmlToLines(html).length > 0, `${rel} rendered no text`)
+    findings.push(...lintUnits(htmlToLines(html), { source: `src/content/docs/${rel}`, catalogTotal: total }))
+  }
   for (const route of publicRoutes()) {
     const html = await renderRoute(route.path)
     const units = [

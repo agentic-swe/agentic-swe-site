@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { linkedPackPaths, packRefMismatch } from '../scripts/sync-catalog-counts.mjs'
+import { capabilityEvidence, linkedPackPaths, packRefMismatch, releaseMembership } from '../scripts/sync-catalog-counts.mjs'
 import { DOCS_REF, PACK_DOCS } from '../src/data/pack-docs.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -30,9 +30,11 @@ test('linked pack paths cover canonical docs, evidence paths, and literal pack U
 
 /**
  * A pack checkout that satisfies the sync check: every linked path, the files
- * pack facts read, and a claims-lint.cjs built from the site's mirror.
+ * pack facts read, a claims-lint.cjs built from the site's mirror, and a release
+ * tag holding exactly the evidence paths pack-release.ts lists. `released`
+ * overrides which evidence paths are committed at the tag; `tag: false` skips it.
  */
-function fakePack({ version, branch = DOCS_REF, lintSource } = {}) {
+function fakePack({ version, branch = DOCS_REF, lintSource, released = currentRelease().paths, tag = true } = {}) {
   const pack = fs.mkdtempSync(path.join(os.tmpdir(), 'site-pack-'))
   const write = (rel, body) => {
     fs.mkdirSync(path.dirname(path.join(pack, rel)), { recursive: true })
@@ -54,9 +56,25 @@ function fakePack({ version, branch = DOCS_REF, lintSource } = {}) {
   const mirror = fs.readFileSync(path.join(root, 'scripts/claims-rules.mjs'), 'utf8').replace(/^export /gm, '')
   write('scripts/claims-lint.cjs', lintSource ?? `${mirror}\nfunction compareVersions() {}\nmodule.exports = { RULES, lintLine, VISION_LINE };\n`)
   write('docs/claims-register.json', JSON.stringify({ rules: [{ id: 'unlimited', examples: { fails: ['Unlimited skills.'], passes: [] } }] }))
-  const git = (...args) => spawnSync('git', ['-C', pack, ...args], { encoding: 'utf8' })
+  const git = (...args) => {
+    const run = spawnSync('git', ['-C', pack, ...args], { encoding: 'utf8' })
+    assert.equal(run.status, 0, `git ${args.join(' ')}: ${run.stderr}`)
+  }
   git('init', '-q', '-b', branch)
+  git('add', '-A')
+  const mainOnly = capabilityEvidence().filter((rel) => !released.includes(rel))
+  if (mainOnly.length) git('rm', '-q', '--cached', '--', ...mainOnly)
+  git('-c', 'user.name=site-test', '-c', 'user.email=site-test@example.invalid', 'commit', '-q', '-m', 'fake pack')
+  if (tag) git('tag', `v${version ?? facts.version}`)
   return pack
+}
+
+function currentRelease() {
+  const src = fs.readFileSync(path.join(root, 'src/data/pack-release.ts'), 'utf8')
+  return {
+    tag: /tag: '([^']+)'/.exec(src)[1],
+    paths: [.../evidencePaths: \[([^\]]*)\]/.exec(src)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]),
+  }
 }
 
 function parseCatalogCounts() {
@@ -162,5 +180,42 @@ test('sync check fails when a linked pack path is missing from the pack checkout
     assert.doesNotMatch(run.stderr, /MISSING-IN-PACK: README\.md/)
   } finally {
     fs.rmSync(pack, { recursive: true, force: true })
+  }
+})
+
+test('release membership comes from the tag: main-only evidence is not listed', () => {
+  const pack = fakePack()
+  try {
+    const release = currentRelease()
+    assert.deepEqual(releaseMembership(currentFacts().version, pack), release)
+    assert.ok(release.paths.length > 0 && release.paths.length < capabilityEvidence().length)
+  } finally {
+    fs.rmSync(pack, { recursive: true, force: true })
+  }
+})
+
+test('sync check fails when the release tag is missing from the pack checkout', () => {
+  const pack = fakePack({ tag: false })
+  try {
+    const run = check(pack)
+    assert.equal(run.status, 1)
+    assert.match(run.stderr, new RegExp(`RELEASE-TAG-MISSING: ${currentRelease().tag.replace(/\./g, '\\.')} `))
+  } finally {
+    fs.rmSync(pack, { recursive: true, force: true })
+  }
+})
+
+test('sync check fails when an item moves into or out of the release', () => {
+  const { paths } = currentRelease()
+  const mainOnly = capabilityEvidence().filter((rel) => !paths.includes(rel))
+  for (const released of [[...paths, mainOnly[0]], paths.slice(1)]) {
+    const pack = fakePack({ released })
+    try {
+      const run = check(pack)
+      assert.equal(run.status, 1)
+      assert.match(run.stderr, /DRIFT: src\/data\/pack-release\.ts/)
+    } finally {
+      fs.rmSync(pack, { recursive: true, force: true })
+    }
   }
 })

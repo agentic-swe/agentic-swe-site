@@ -1,10 +1,10 @@
 # OWAI specification
 
-**Open Work-item Interchange** (OWAI) is an open standard for representing the lifecycle of an autonomous software engineering work item. agentic-swe is the reference implementation.
+**Open Work-item Interchange** (OWAI) is an open standard for representing the lifecycle of a software engineering work item that a coding agent carries out. agentic-swe is the reference implementation.
 
 ## Why a spec?
 
-Autonomous coding agents produce work — but the work's state, evidence, and governance are locked inside proprietary formats or ephemeral chat sessions. OWAI provides a common contract so:
+Coding agents produce work — but the work's state, evidence, and governance are locked inside proprietary formats or ephemeral chat sessions. OWAI provides a common contract so:
 
 - Teams can **audit** agent work after the fact
 - Tools can **produce and consume** work items interchangeably

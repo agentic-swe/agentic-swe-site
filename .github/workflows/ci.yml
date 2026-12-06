@@ -38,11 +38,14 @@ jobs:
       - name: Test route, link, setup, and viewport contracts
         run: npm test
 
-      - name: Verify generated catalog counts, pack facts, and claims-rule parity
+      - name: Verify generated catalog counts, pack facts, release membership, and claims-rule parity
         run: |
           ref="$(node --input-type=module -e "import { DOCS_REF } from './src/data/pack-docs.js'; process.stdout.write(DOCS_REF)")"
-          git clone --depth 1 --branch "$ref" https://github.com/agentic-swe/agentic-swe.git "$RUNNER_TEMP/agentic-swe-pack"
-          AGENTIC_SWE_PACK="$RUNNER_TEMP/agentic-swe-pack" npm run sync:counts:check
+          pack="$RUNNER_TEMP/agentic-swe-pack"
+          git clone --depth 1 --branch "$ref" https://github.com/agentic-swe/agentic-swe.git "$pack"
+          version="$(node -p "require(process.argv[1]).version" "$pack/package.json")"
+          git -C "$pack" fetch --depth 1 origin tag "v$version"
+          AGENTIC_SWE_PACK="$pack" npm run sync:counts:check
 
       - name: Build (tsc + Vite)
         run: npm run build

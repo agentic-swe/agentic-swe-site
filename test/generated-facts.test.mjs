@@ -8,7 +8,7 @@ import { closeRenderer, loadModule, renderRoute, root } from './helpers/render.m
 
 after(closeRenderer)
 
-const GENERATED = new Set(['src/data/catalog-counts.ts', 'src/data/pack-facts.ts'])
+const GENERATED = new Set(['src/data/catalog-counts.ts', 'src/data/pack-facts.ts', 'src/data/pack-release.ts'])
 const MARKER = /<!--\s*catalog-counts:start\s+kind=[\w-]+\s*-->[\s\S]*?<!--\s*catalog-counts:end\s*-->/g
 
 function siteFiles(dir = 'src') {
@@ -43,6 +43,8 @@ test('generated modules say so and match the pinned docs ref', async () => {
   const { PACK_FACTS } = await facts()
   assert.equal(PACK_FACTS.ref, DOCS_REF, 'pack-facts.ts was generated from a different ref; run npm run sync:counts')
   assert.match(PACK_FACTS.version, /^\d+\.\d+\.\d+$/)
+  const { PACK_RELEASE } = await loadModule('/src/data/pack-release.ts')
+  assert.equal(PACK_RELEASE.tag, `v${PACK_FACTS.version}`, 'pack-release.ts was generated for a different version; run npm run sync:counts')
 })
 
 test('no source file or index.html hard-codes a generated version or count', async () => {

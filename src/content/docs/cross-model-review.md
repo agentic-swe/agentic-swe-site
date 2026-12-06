@@ -37,8 +37,4 @@ gemini --approval-mode plan -p "" < /tmp/ddv-prompt.md
 
 ## Non-interactive contexts
 
-In CI, `/loop`, or autonomous runs, cross-model is **skipped** and the skip is **announced**: "Cross-model skipped: non-interactive context." Never invoke an external CLI without explicit user authorization.
-
-## Why this matters
-
-Devin, OpenHands, SWE-agent, and aider all ship single-model verdicts. agentic-swe ships a **policy-driven, sandbox-aware cross-model panel** with a CI-validated invocation envelope. This is the single most credible "no hallucination slips past us" claim in the space.
+In CI, `/loop`, or other unattended runs, cross-model is **skipped** and the skip is **announced**: "Cross-model skipped: non-interactive context." Never invoke an external CLI without explicit user authorization.

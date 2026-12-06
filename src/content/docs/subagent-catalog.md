@@ -117,7 +117,7 @@
 | `nlp-engineer` | sonnet | NLP pipelines, NER, sentiment analysis, machine translation |
 | `postgres-pro` | sonnet | PostgreSQL optimization, replication, enterprise features |
 | `prompt-engineer` | sonnet | Prompt design, optimization, and evaluation for LLMs |
-| `reinforcement-learning-engineer` | sonnet | RL environments, policy gradients, autonomous agents |
+| `reinforcement-learning-engineer` | sonnet | RL environments, reward optimisation, policy gradient methods |
 
 ## 06 - Developer Experience (<!-- catalog-counts:start kind=cat-developer-experience -->13<!-- catalog-counts:end --> agents)
 

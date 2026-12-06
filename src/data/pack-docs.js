@@ -42,6 +42,9 @@ export const PACK_DOCS = {
   governance: { path: 'GOVERNANCE.md', title: 'Governance', description: 'Who maintains the project and how decisions are made.' },
   support: { path: 'SUPPORT.md', title: 'Support', description: 'Where to ask for help and what response to expect.' },
   security: { path: 'SECURITY.md', title: 'Security policy', description: 'How to report a vulnerability privately.' },
+  tenancyAdr: { path: 'docs/adr/0017-enterprise-tenancy.md', title: 'ADR-017: enterprise tenancy', description: 'One controlled pilot tenant per self-hosted install, and why.' },
+  deploymentModes: { path: 'docs/ops/deployment-modes.md', title: 'Deployment modes', description: 'Threat model, operator duties, and what is tested for each of the four modes.' },
+  hostedMode: { path: 'docs/hosted-mode.md', title: 'Hosted mode', description: 'Running the journal under a separate local OS user that the agent cannot write to.' },
 }
 
 /** URL for a PACK_DOCS entry. */

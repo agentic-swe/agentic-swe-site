@@ -19,7 +19,7 @@ That includes a team sharing one repository and a person using it on their own p
 
 - You need a cloud service that clones repositories and ships changes without a local session.
 - You need the same slash-command interface on every editor this week. Command discovery differs by host.
-- You need an attested compliance product, ticket sync, or a multi-tenant control plane from this repository.
+- You need an attested compliance product, ticket sync, or a multi-tenant control plane; those are not implemented in this repository.
 - You need every chat transcript captured inside generic VS Code, or inside Copilot IDE chat. Those surfaces do not provide that lifecycle. See [Durable memory](durable-memory.md).
 
 ## What you are choosing

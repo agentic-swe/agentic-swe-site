@@ -58,7 +58,7 @@ export const MARKETING_ROUTES = [
     path: '/open-source',
     title: 'Open Source · Agentic SWE',
     description:
-      'The Agentic SWE engine is MIT licensed. License, attribution, contribution, and sign-off rules live in the pack repository.',
+      'The Agentic SWE engine is MIT licensed. License, DCO sign-off, governance, support, and what the process-level sandbox does and does not isolate.',
   },
   {
     path: '/roadmap',
@@ -70,7 +70,7 @@ export const MARKETING_ROUTES = [
     path: '/enterprise',
     title: 'Enterprise · Agentic SWE',
     description:
-      'What is implemented and tested for running Agentic SWE inside an organization, and what is planned. No waitlist and no pricing.',
+      'Self-hosted controls for one pilot tenant, each linked to its code and tests. Managed and hybrid modes are Planned — not implemented. No waitlist and no pricing.',
   },
   {
     path: '/community',
