@@ -33,7 +33,6 @@ export type WorkspaceDemo = {
   trackReason: string
   capCents: number
   spentCents: number
-  duration: string
   prLabel: string
   activity: string
   phases: readonly WorkspacePhase[]
@@ -207,7 +206,6 @@ export const WORKSPACE_DEMO: WorkspaceDemo = {
     'Feasibility classed the work as standard: it changes runtime behavior and needs tests, and it does not cross a subsystem boundary.',
   capCents: 800,
   spentCents,
-  duration: '38 min',
   prLabel: 'example/repo#142',
   activity:
     'No agent is running. The Hypervisor is holding at approval-wait until a person approves the pull request.',
@@ -269,10 +267,6 @@ export const WORKSPACE_DEMO: WorkspaceDemo = {
       'In a real run this gate stays closed until someone approves the pull request. This page cannot approve or merge anything.',
     requiredActor: 'Human reviewer',
   },
-}
-
-export function formatCents(cents: number): string {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100)
 }
 
 export function phaseTabId(phaseId: string): string {

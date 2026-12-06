@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { Hero, InstallPlatforms } from '../components/Hero'
 import { PipelineViz } from '../components/PipelineViz'
+import { SetupButton } from '../components/SetupButton'
 import { CATALOG_COUNTS, CATALOG_TOTAL } from '../data/catalog-counts'
 import { packFileUrl } from '../data/pack-docs.js'
+import { LEARNING, PILLARS, type Evidence } from '../data/positioning'
 
 const AUDIENCE_PATHS: ReadonlyArray<{ id: string; title: string; note: string }> = [
   { id: 'developers', title: 'Developers', note: 'Install it and run one work item' },
@@ -15,26 +17,39 @@ const AUDIENCE_PATHS: ReadonlyArray<{ id: string; title: string; note: string }>
 
 /**
  * Sample receipt values come from the checked-in fixture
- * `test/fixtures/receipt/lean-happy/` in the agentic-swe repository, so the
- * numbers on this page are reproducible rather than illustrative.
+ * `test/fixtures/receipt/lean-happy/` in the agentic-swe repository. The
+ * fixture's duration and cost fields are synthetic, so they are left out
+ * (PD-70: no cost or speed figures).
  */
 const RECEIPT_META: ReadonlyArray<readonly [string, string]> = [
   ['Work ID', 'add-retry-logic'],
   ['Track', 'lean'],
   ['Status', 'completed'],
-  ['Duration', '47 min'],
-  ['Cost', '$1.84'],
   ['PR', 'example/repo#142'],
 ]
 
-const RECEIPT_DECISIONS: ReadonlyArray<{ edge: string; cost: string; evidence: string }> = [
-  { edge: 'feasibility → lean-track-check', cost: '$0.08', evidence: 'lean signal → feasibility.md#L1-L20' },
-  { edge: 'lean-track-check → lean-track-implementation', cost: '$0.04', evidence: 'verdict: simple' },
-  { edge: 'lean-track-implementation → validation', cost: '$1.33', evidence: 'implementation complete → implementation.md' },
-  { edge: 'validation → pr-creation', cost: '$0.21', evidence: 'tests green' },
-  { edge: 'pr-creation → approval-wait', cost: '$0.18', evidence: 'PR opened' },
-  { edge: 'approval-wait → completed', cost: '$0.00', evidence: 'approved by a human reviewer' },
+const RECEIPT_DECISIONS: ReadonlyArray<{ edge: string; evidence: string }> = [
+  { edge: 'feasibility → lean-track-check', evidence: 'lean signal → feasibility.md#L1-L20' },
+  { edge: 'lean-track-check → lean-track-implementation', evidence: 'verdict: simple' },
+  { edge: 'lean-track-implementation → validation', evidence: 'implementation complete → implementation.md' },
+  { edge: 'validation → pr-creation', evidence: 'tests green' },
+  { edge: 'pr-creation → approval-wait', evidence: 'PR opened' },
+  { edge: 'approval-wait → completed', evidence: 'approved by a human reviewer' },
 ]
+
+function EvidenceLinks({ items }: { items: ReadonlyArray<Evidence> }) {
+  return (
+    <ul className="evidence-links" aria-label="Evidence in the Agentic SWE repository">
+      {items.map((item) => (
+        <li key={`${item.id}-${item.evidence}`}>
+          <a href={packFileUrl(item.evidence)} target="_blank" rel="noopener noreferrer">
+            <span className="evidence-links__id">{item.id}</span> <code>{item.evidence}</code>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 const DESCENT_DEFAULT_CONFIG = packFileUrl('config/descent.default.json')
 
@@ -78,7 +93,7 @@ const GOVERNANCE: ReadonlyArray<{
     title: 'Gates',
     items: [
       { term: 'ambiguity-wait', desc: 'The task is underspecified. Work stops and an ambiguity report is written instead of a guess.' },
-      { term: 'approval-wait', desc: 'A real PR exists. The pipeline holds until a person approves it.' },
+      { term: 'approval-wait', desc: 'A real PR exists. Moving to completed requires a human approval record; pair it with branch protection.' },
       { term: 'escalate-code · escalate-validation', desc: 'A loop is exhausted or the environment is blocked. The problem surfaces instead of repeating.' },
     ],
   },
@@ -116,6 +131,25 @@ export function HomePage() {
     <main id="main-content">
       <Hero />
 
+      <section id="pillars" className="home-section home-section--pillars" aria-labelledby="pillars-title">
+        <header className="home-section__head">
+          <p className="section-label">// what it does today</p>
+          <h2 id="pillars-title" className="home-section__title">
+            Three things you can check in the repository
+          </h2>
+        </header>
+        <ul className="pillars">
+          {PILLARS.map((pillar) => (
+            <li key={pillar.id} id={pillar.id} className="pillar">
+              <h3 className="pillar__title">{pillar.title}</h3>
+              <p className="pillar__body">{pillar.body}</p>
+              <p className="pillar__guard">{pillar.guard}</p>
+              <EvidenceLinks items={pillar.evidence} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section id="audiences" className="home-section home-section--audiences" aria-labelledby="audiences-title">
         <header className="home-section__head">
           <p className="section-label">// who is reading</p>
@@ -124,7 +158,7 @@ export function HomePage() {
           </h2>
           <p className="home-section__lead">
             The same project reads differently for a developer, a reviewer, and someone deciding whether to try
-            it. These paths stay honest: open source, local only, no customer count hiding in the copy.
+            it. These paths stay honest: open source, local by default, no customer count hiding in the copy.
           </p>
         </header>
         <ul className="audience-paths">
@@ -147,8 +181,9 @@ export function HomePage() {
           </h2>
           <p className="home-section__lead">
             When a work item finishes, <code>/receipt</code> reads <code>.worklogs/&lt;id&gt;/</code> and renders
-            what happened: which transitions were taken, what each one cost, which evidence backed it, and who
-            approved the merge. It is computed from files on disk — not summarised by a model.
+            what happened: which transitions were taken, what each one recorded, which evidence backed it, and who
+            approved the merge. It is computed from files on disk — not summarised by a model. It reflects what
+            was recorded and does not independently verify external links.
           </p>
         </header>
 
@@ -170,7 +205,6 @@ export function HomePage() {
               {RECEIPT_DECISIONS.map((decision) => (
                 <li key={decision.edge} className="receipt__decision">
                   <span className="receipt__decision-edge">{decision.edge}</span>
-                  <span className="receipt__decision-cost">{decision.cost}</span>
                   <span className="receipt__decision-evidence">{decision.evidence}</span>
                 </li>
               ))}
@@ -185,7 +219,8 @@ export function HomePage() {
           </div>
           <figcaption className="receipt__caption">
             Values above are the checked-in fixture <code>test/fixtures/receipt/lean-happy/</code>. Reproduce it
-            with <code>node scripts/render-receipt.cjs --work-dir test/fixtures/receipt/lean-happy</code>.
+            with <code>node scripts/render-receipt.cjs --work-dir test/fixtures/receipt/lean-happy</code>. The
+            fixture's duration and cost fields are synthetic and are not shown here.
           </figcaption>
         </figure>
       </section>
@@ -210,12 +245,12 @@ export function HomePage() {
         <header className="home-section__head">
           <p className="section-label">// muscle memory</p>
           <h2 id="memory-title" className="home-section__title">
-            A ladder that descends toward zero tokens
+            {LEARNING.title}
           </h2>
           <p className="home-section__lead">
-            Frontier reasoning is expensive and repetitive. Agentic SWE fingerprints a task by its files, its
-            verification command, and its failure signature, then answers at the cheapest tier that can handle
-            it — falling back up the ladder when the cheap answer does not hold.
+            Agentic SWE fingerprints a task by its files, its verification command, and its failure signature,
+            then picks a tier on a four-step ladder. A procedure captured from validated work is replayed only
+            after it passes an eval, and it falls back up the ladder when the replay does not hold.
           </p>
         </header>
 
@@ -236,21 +271,24 @@ export function HomePage() {
 
         <p className="ladder__note">
           Procedures are captured from validated work and must pass a golden eval before they can be used;
-          unevaluated procedures are never replayed. Promotion from L1 to L0 requires two successes or explicit
-          human approval, and a procedure that stops working is demoted. Details:{' '}
+          unevaluated procedures are not replayed, and a fail-closed gate blocks unevaluated skills. Two
+          successful captures promote a procedure to L0, recorded as automatic confirmation and never as a human
+          approval. A procedure that fails verification twice is demoted. Details:{' '}
           <Link to="/docs/durable-memory">durable memory</Link>.
         </p>
+        <EvidenceLinks items={LEARNING.evidence} />
       </section>
 
       <section id="governance" className="home-section home-section--governance" aria-labelledby="governance-title">
         <header className="home-section__head">
           <p className="section-label">// governance</p>
           <h2 id="governance-title" className="home-section__title">
-            Work stops for a person before it counts as approved.
+            Approval requires a human approval record.
           </h2>
           <p className="home-section__lead">
             The primary session is the Hypervisor: it owns <code>state.json</code>, runs the enforcement steps,
-            and delegates bounded work to agents. It never delegates a gate decision or a state transition.
+            and delegates bounded work to agents. Its policy keeps gate decisions and state transitions in that
+            session, and the engine rejects illegal transitions and missing artifacts.
           </p>
         </header>
 
@@ -344,6 +382,7 @@ export function HomePage() {
           </p>
         </header>
 
+        <SetupButton />
         <InstallPlatforms />
       </section>
     </main>

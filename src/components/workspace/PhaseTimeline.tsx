@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import {
   PHASE_PANEL_ID,
   WORKSPACE_DEMO,
-  formatCents,
   phaseStatusLabel,
   phaseTabId,
   type WorkspacePhase,
@@ -89,7 +88,6 @@ export function PhaseTimeline({ phases, selectedId, onSelect }: PhaseTimelinePro
               <span className="workspace-phase__name">{phase.name}</span>
               <span className="workspace-phase__meta">
                 <span>{phaseStatusLabel(phase.status)}</span>
-                <span>{formatCents(phase.costCents)}</span>
               </span>
             </span>
           </button>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
-  <title id="title">Agentic SWE &#8212; Engineering intelligence that remembers how to ship</title>
-  <desc id="desc">Mint execution paths converge through an amber human gate into reusable memory on an obsidian field.</desc>
+  <title id="title">Agentic SWE &#8212; AI engineering work with a record a person can review</title>
+  <desc id="desc">Mint execution paths converge through an amber human approval gate on an obsidian field.</desc>
   <defs>
     <radialGradient id="field" cx="76%" cy="42%" r="68%">
       <stop offset="0" stop-color="#152720"/>
@@ -57,19 +57,20 @@
 
   <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
     <text x="80" y="250" fill="#eaf5f1" font-size="34" font-weight="700" letter-spacing="-0.5">agentic<tspan fill="#69dab8">SWE</tspan></text>
-    <text x="80" y="330" fill="#eaf5f1" font-size="52" font-weight="700" letter-spacing="-1.6">Engineering intelligence</text>
-    <text x="80" y="392" fill="#69dab8" font-size="52" font-weight="700" letter-spacing="-1.6">that remembers</text>
-    <text x="80" y="450" fill="#a9bcb8" font-size="22">Governed pipelines &#183; human gates &#183; receipts</text>
+    <text x="80" y="318" fill="#eaf5f1" font-size="46" font-weight="700" letter-spacing="-1.4">AI engineering work</text>
+    <text x="80" y="374" fill="#eaf5f1" font-size="46" font-weight="700" letter-spacing="-1.4">with a record a person</text>
+    <text x="80" y="430" fill="#69dab8" font-size="46" font-weight="700" letter-spacing="-1.4">can review.</text>
+    <text x="80" y="480" fill="#a9bcb8" font-size="22">Open source (MIT) &#183; local by default &#183; human approval record</text>
   </g>
 
   <g fill="#75898a" font-family="monospace" font-size="15" letter-spacing="2">
-    <text x="80" y="536">L0 REPLAY</text>
-    <text x="214" y="536">HUMAN GATE</text>
-    <text x="382" y="536">AUDIT RECEIPT</text>
+    <text x="80" y="536">STATE MACHINE</text>
+    <text x="254" y="536">HUMAN GATE</text>
+    <text x="398" y="536">AUDIT RECEIPT</text>
   </g>
   <g>
-    <rect x="80" y="552" width="72" height="2" fill="#69dab8" fill-opacity=".7"/>
-    <rect x="214" y="552" width="90" height="2" fill="#ffb15c" fill-opacity=".7"/>
-    <rect x="382" y="552" width="112" height="2" fill="#8c86ff" fill-opacity=".7"/>
+    <rect x="80" y="552" width="120" height="2" fill="#69dab8" fill-opacity=".7"/>
+    <rect x="254" y="552" width="90" height="2" fill="#ffb15c" fill-opacity=".7"/>
+    <rect x="398" y="552" width="112" height="2" fill="#8c86ff" fill-opacity=".7"/>
   </g>
 </svg>

@@ -41,7 +41,3 @@ Repos with no completed worklogs get `{ track: null, confidence: "none" }`. The 
 ## Privacy
 
 ATR operates entirely locally. Feasibility text and cost data never leave the repository.
-
-## Why this matters
-
-Track selection becomes a **data product**, not a vibe. Repos accumulate intelligence — every completed work item makes the next one cheaper. No competitor offers cost-aware track routing learned from your own engineering history.

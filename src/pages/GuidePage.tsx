@@ -137,7 +137,7 @@ export function GuidePage() {
         are recorded. After approval the workflow can continue to <code>completed</code> and proceed to merge.
         Then run <code>/receipt</code> for the shareable summary. Full detail:{' '}
         <Link to="/docs/installation">installation guide</Link> ·{' '}
-        <Link to="/docs/golden-path">golden path</Link> (about fifteen minutes).
+        <Link to="/docs/golden-path">golden path</Link>.
       </p>
 
       <h2 id="pipeline">The loop</h2>
@@ -194,9 +194,9 @@ export function GuidePage() {
 
       <h2 id="gates">Gates and budgets</h2>
       <p>
-        The pipeline runs <em>up to</em> a gate, never through it. <code>ambiguity-wait</code> halts when the
+        The pipeline runs <em>up to</em> a gate and stops there. <code>ambiguity-wait</code> halts when the
         task is underspecified and writes an ambiguity report instead of guessing.{' '}
-        <code>approval-wait</code> holds until a real PR is approved by a person.{' '}
+        <code>approval-wait</code> requires a human approval record on a real PR before <code>completed</code>.{' '}
         <code>escalate-code</code> and <code>escalate-validation</code> surface exhausted loops or a blocked
         environment. Every outcome is recorded in <code>state.json</code> history with an actor.
       </p>
@@ -212,15 +212,16 @@ export function GuidePage() {
       <h2 id="memory">Memory and replay</h2>
       <p>
         A task is fingerprinted by the files it touches, its verification command, and its failure signature.
-        The runtime then answers at the cheapest tier that holds: <strong>L0</strong> replays a recorded
+        The runtime then picks the lowest tier whose answer holds: <strong>L0</strong> replays a recorded
         procedure with no model call, <strong>L1</strong> verifies a close procedure match,{' '}
         <strong>L2</strong> uses memory-guided verification and repo-map test selection, and{' '}
         <strong>L3</strong> is full frontier reasoning. New problems start at L3.
       </p>
       <p>
         Procedures are captured from validated runs and must pass a golden evaluation before they can be used —
-        unevaluated procedures are never replayed. Promotion from L1 to L0 requires two successes or an explicit
-        human approval, and a procedure that stops working is demoted. Reference:{' '}
+        unevaluated procedures are never replayed. Two successful captures promote a procedure to L0, recorded as
+        automatic confirmation and never as a human approval, and a procedure that fails verification twice is
+        demoted. Reference:{' '}
         <Link to="/docs/durable-memory">durable memory</Link> ·{' '}
         <Link to="/docs/context-packs">context packs</Link>.
       </p>

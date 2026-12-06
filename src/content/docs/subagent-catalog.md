@@ -1,6 +1,6 @@
 # Subagent Catalog
 
-<!-- catalog-counts:start kind=total-line -->138 specialized subagents<!-- catalog-counts:end --> organized into 10 categories. Each agent has a recommended model (opus for deep reasoning, sonnet for everyday coding, haiku for quick tasks).
+<!-- catalog-counts:start kind=total-line -->138 specialized subagents<!-- catalog-counts:end --> organized into <!-- catalog-counts:start kind=category-count -->10<!-- catalog-counts:end --> categories. Each agent has a recommended model (opus for deep reasoning, sonnet for everyday coding, haiku for quick tasks).
 
 **Quick reference:**
 - Browse: `/subagent`
@@ -23,7 +23,7 @@
 | `fullstack-developer` | sonnet | End-to-end features spanning database, API, and frontend |
 | `graphql-architect` | opus | GraphQL schema design, federation, distributed graph optimization |
 | `microservices-architect` | opus | Distributed system architecture and service decomposition |
-| `mobile-developer` | sonnet | Cross-platform mobile (React Native, Flutter) with 80%+ code sharing |
+| `mobile-developer` | sonnet | Cross-platform mobile (React Native, Flutter) with shared code across platforms |
 | `ui-designer` | sonnet | Visual interfaces, design systems, component libraries |
 | `websocket-engineer` | sonnet | Real-time bidirectional communication at scale |
 

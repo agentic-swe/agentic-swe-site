@@ -75,7 +75,7 @@ const GROUPS: { label: string; slugs: DocSlug[]; extraCards?: HubExtraCard[] }[]
 
 /** Ordered reading path for a first run; each step links into the same registry pages. */
 const BEGINNER_PATH: { to: string; title: string; note: string }[] = [
-  { to: '/docs/golden-path', title: 'Golden path', note: 'First success in about 15 minutes' },
+  { to: '/docs/golden-path', title: 'Golden path', note: 'Install, set up a host, and finish one work item' },
   { to: '/docs/installation', title: 'Installation guide', note: 'agentic-swe setup for your host' },
   { to: '/docs/usage', title: 'Usage', note: 'Run /work, tracks, and worklogs' },
   { to: '/docs/durable-memory', title: 'Durable memory', note: 'Automatic local memory after setup' },

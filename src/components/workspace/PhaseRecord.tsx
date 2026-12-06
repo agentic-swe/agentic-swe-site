@@ -1,6 +1,5 @@
 import {
   PHASE_PANEL_ID,
-  formatCents,
   phaseKindLabel,
   phaseStatusLabel,
   phaseTabId,
@@ -27,7 +26,6 @@ export function PhaseRecord({ phase }: PhaseRecordProps) {
       <ul className="workspace-pills" aria-label="Phase status">
         <li>{phaseStatusLabel(phase.status)}</li>
         {kindLabel ? <li>{kindLabel}</li> : null}
-        <li>{formatCents(phase.costCents)}</li>
       </ul>
       <p className="workspace-record__summary">{phase.summary}</p>
       <dl className="workspace-facts">

@@ -2,15 +2,15 @@
 export const MARKETING_ROUTES = [
   {
     path: '/',
-    title: 'Agentic SWE — Engineering work with a record you can review',
+    title: 'Agentic SWE — AI engineering work with a record a person can review',
     description:
-      'Open-source local workflow for AI coding. It records decisions in your repository, waits for a person at approval, and can reuse a proven procedure. No hosted runtime.',
+      'Open-source local workflow for AI coding. It records decisions in your repository, requires a human approval record before work counts as approved, and replays a procedure only after it passes an eval. No hosted runtime.',
   },
   {
     path: '/product',
     title: 'Product · Agentic SWE',
     description:
-      'Agentic SWE is a local workflow and runtime package. Approval waits for a person, then the governed workflow can continue. No hosted service and no invented ROI.',
+      'Agentic SWE is a local workflow and runtime package. Completing work requires a human approval record. No hosted service and no invented ROI.',
   },
   {
     path: '/capabilities',
