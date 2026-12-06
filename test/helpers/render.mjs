@@ -3,6 +3,8 @@
  * the site's existing dependencies. React and the router are loaded by Node so
  * the test and the rendered components share one React instance.
  */
+import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import React from 'react'
@@ -15,13 +17,20 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 
 let serverPromise
 
+/**
+ * node --test runs test files in parallel processes, each with its own server.
+ * A shared cache dir makes their dependency-optimizer renames collide (ENOTEMPTY).
+ */
+const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-test-vite-'))
+
 function server() {
   serverPromise ??= createServer({
     root,
     configFile: path.join(root, 'vite.config.ts'),
+    cacheDir,
     logLevel: 'error',
     appType: 'custom',
-    server: { middlewareMode: true, hmr: false, watch: null },
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true, include: [] },
   })
   return serverPromise
@@ -32,10 +41,12 @@ export async function loadModule(id) {
 }
 
 export async function closeRenderer() {
-  if (!serverPromise) return
-  const s = await serverPromise
-  serverPromise = undefined
-  await s.close()
+  if (serverPromise) {
+    const s = await serverPromise
+    serverPromise = undefined
+    await s.close()
+  }
+  fs.rmSync(cacheDir, { recursive: true, force: true })
 }
 
 /**

@@ -3338,6 +3338,11 @@ main,
   text-transform: uppercase;
 }
 
+.ap__badge--main {
+  border-color: var(--line-strong);
+  color: var(--text-body);
+}
+
 .ap__footer {
   margin-top: 0.9rem;
   color: var(--text-muted);

@@ -16,6 +16,10 @@ If you ship modified pipeline markdown, bundle the pack in a product, or offer s
 
 Support levels, liability terms, and custom contracts are not in the MIT text and are not offered from this repository. Those are agreements between you and your own counterparties.
 
+## Future modules
+
+Licensing for any future modules has not been decided.
+
 ## Privacy
 
 For what stays on your machine, see [Privacy](privacy.md).

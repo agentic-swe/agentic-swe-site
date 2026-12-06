@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { PLANNED_FOOTER, type CapabilityItem, type CapabilitySet } from '../data/capabilities'
 import { PACK_REPO, packFileUrl } from '../data/pack-docs.js'
-import { SOURCE_VERSION } from '../data/project-status'
+import { PACK_RELEASE, isReleased } from '../data/pack-release'
 
 type Props = CapabilitySet & {
   /** Section heading id; also prefixes the column heading ids. */
@@ -34,12 +34,16 @@ export function AvailablePlanned({ id, title, intro, available, planned }: Props
       <div className="ap__columns">
         <div className="ap__col ap__col--available">
           <h3 id={`${id}-available`} className="ap__heading">
-            Available now <span className="ap__heading-note">in Agentic SWE v{SOURCE_VERSION}</span>
+            Available now{' '}
+            <span className="ap__heading-note">in Agentic SWE {PACK_RELEASE.tag} unless marked as on main</span>
           </h3>
           {available.length ? (
             <ul className="ap__list" aria-labelledby={`${id}-available`}>
               {available.map((item) => (
                 <li key={item.label} className="ap__item">
+                  {!item.evidence || !isReleased(item.evidence) ? (
+                    <span className="ap__badge ap__badge--main">On main, not in a release yet</span>
+                  ) : null}
                   <ItemBody item={item} />
                   {item.evidence ? (
                     <a
@@ -49,6 +53,11 @@ export function AvailablePlanned({ id, title, intro, available, planned }: Props
                       rel="noopener noreferrer"
                     >
                       Evidence: <code>{item.evidence}</code>
+                    </a>
+                  ) : null}
+                  {item.tests ? (
+                    <a className="ap__evidence" href={packFileUrl(item.tests)} target="_blank" rel="noopener noreferrer">
+                      Tests: <code>{item.tests}</code>
                     </a>
                   ) : null}
                 </li>

@@ -25,6 +25,9 @@ export const PACK_DOCS: {
   readonly governance: PackDoc
   readonly support: PackDoc
   readonly security: PackDoc
+  readonly tenancyAdr: PackDoc
+  readonly deploymentModes: PackDoc
+  readonly hostedMode: PackDoc
 }
 export function packDocUrl(doc: PackDoc): string
 export const PACK_ISSUES_URL: string

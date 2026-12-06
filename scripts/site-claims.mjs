@@ -1,7 +1,9 @@
 /**
  * Claims check over site text, using the pack's rules (scripts/claims-rules.mjs).
  * test/claims.test.mjs runs it over every rendered public route, route metadata,
- * and index.html; `npm run audit` runs it over the built pages' <head>.
+ * index.html, and every docs markdown file rendered through MarkdownBody (doc
+ * routes load their markdown after mount, so the route render alone misses it);
+ * `npm run audit` runs it over the built pages' <head>.
  */
 import { lintLine } from './claims-rules.mjs'
 import { decodeEntities } from './site-text.mjs'
@@ -14,6 +16,13 @@ export const SITE_CLAIM_EXEMPTIONS = [
   {
     rule: 'autonomous-capability',
     source: '/docs/installation',
+    text: '<!-- BEGIN autonomous-swe-pipeline policy',
+    reason:
+      "Literal marker that the pack's scripts/merge-claude-policy.js writes into CLAUDE.md; readers have to find it verbatim to remove the block.",
+  },
+  {
+    rule: 'autonomous-capability',
+    source: 'src/content/docs/install-guide/overview.md',
     text: '<!-- BEGIN autonomous-swe-pipeline policy',
     reason:
       "Literal marker that the pack's scripts/merge-claude-policy.js writes into CLAUDE.md; readers have to find it verbatim to remove the block.",
