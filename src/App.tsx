@@ -35,6 +35,10 @@ const EnterprisePage = lazy(() =>
 const CommunityPage = lazy(() =>
   import('./pages/CommunityPage').then((module) => ({ default: module.CommunityPage })),
 )
+const BlogPage = lazy(() => import('./pages/BlogPage').then((module) => ({ default: module.BlogPage })))
+const BlogPostPage = lazy(() =>
+  import('./pages/BlogPostPage').then((module) => ({ default: module.BlogPostPage })),
+)
 
 /** Matches `base` in `vite.config.ts` (e.g. GitHub Pages subpath). Root deploy uses `undefined`. */
 const routerBasename =
@@ -76,6 +80,8 @@ export function AppRoutes() {
         <Route path="/roadmap" element={<Suspense fallback={<RouteLoading />}><RoadmapPage /></Suspense>} />
         <Route path="/enterprise" element={<Suspense fallback={<RouteLoading />}><EnterprisePage /></Suspense>} />
         <Route path="/community" element={<Suspense fallback={<RouteLoading />}><CommunityPage /></Suspense>} />
+        <Route path="/blog" element={<Suspense fallback={<RouteLoading />}><BlogPage /></Suspense>} />
+        <Route path="/blog/:slug" element={<Suspense fallback={<RouteLoading />}><BlogPostPage /></Suspense>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

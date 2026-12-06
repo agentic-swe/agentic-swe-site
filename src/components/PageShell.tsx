@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import logoMarkSrc from '../assets/logo-mark.svg?url'
+import { rssHref } from '../blog/format'
 import { SOURCE_REPO, SOURCE_VERSION } from '../data/project-status'
 import { PRIMARY_SECTIONS } from '../data/sections'
 import { AmbientBackground } from './AmbientBackground'
@@ -85,6 +86,11 @@ export function PageShell() {
               <Link to="/workspace">Workspace demo</Link>
               <Link to="/support">Support</Link>
               <a href={sitemapHref}>Sitemap</a>
+            </nav>
+            <nav aria-label="News">
+              <p className="footer-nav-label">Updates</p>
+              <Link to="/blog">Blog</Link>
+              <a href={rssHref}>RSS feed</a>
             </nav>
             <nav aria-label="Maintainer documentation">
               <p className="footer-nav-label">Maintainers</p>
