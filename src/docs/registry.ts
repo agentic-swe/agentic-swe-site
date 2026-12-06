@@ -1,7 +1,10 @@
 /**
  * Doc slugs, titles, and bundled markdown paths (see DocPage glob).
  */
-export const GITHUB_REPO_MAIN = 'https://github.com/agentic-swe/agentic-swe/blob/main'
+import { packFileUrl } from '../data/pack-docs.js'
+
+/** Pack file base at DOCS_REF (src/data/pack-docs.js). */
+export const PACK_BLOB_BASE = packFileUrl('').replace(/\/$/, '')
 
 export const DOC_SLUGS = [
   'installation',

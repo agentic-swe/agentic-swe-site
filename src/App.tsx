@@ -24,6 +24,17 @@ const WorkspacePage = lazy(() =>
 )
 const SupportPage = lazy(() => import('./pages/SupportPage').then((module) => ({ default: module.SupportPage })))
 const EvaluatePage = lazy(() => import('./pages/EvaluatePage').then((module) => ({ default: module.EvaluatePage })))
+const SkillsPage = lazy(() => import('./pages/SkillsPage').then((module) => ({ default: module.SkillsPage })))
+const OpenSourcePage = lazy(() =>
+  import('./pages/OpenSourcePage').then((module) => ({ default: module.OpenSourcePage })),
+)
+const RoadmapPage = lazy(() => import('./pages/RoadmapPage').then((module) => ({ default: module.RoadmapPage })))
+const EnterprisePage = lazy(() =>
+  import('./pages/EnterprisePage').then((module) => ({ default: module.EnterprisePage })),
+)
+const CommunityPage = lazy(() =>
+  import('./pages/CommunityPage').then((module) => ({ default: module.CommunityPage })),
+)
 
 /** Matches `base` in `vite.config.ts` (e.g. GitHub Pages subpath). Root deploy uses `undefined`. */
 const routerBasename =
@@ -38,6 +49,39 @@ function RouteLoading() {
   )
 }
 
+/** Route table shared by the browser app and the server-render tests. */
+export function AppRoutes() {
+  return (
+    <Routes>
+      {Object.entries(LEGACY_MD_TO_SLUG).map(([legacyPath, slug]) => (
+        <Route
+          key={legacyPath}
+          path={legacyPath}
+          element={<Navigate to={`/docs/${slug}`} replace />}
+        />
+      ))}
+      <Route element={<PageShell />}>
+        <Route path="/" element={<Suspense fallback={<RouteLoading />}><HomePage /></Suspense>} />
+        <Route path="/guide" element={<Suspense fallback={<RouteLoading />}><GuidePage /></Suspense>} />
+        <Route path="/documentation" element={<Suspense fallback={<RouteLoading />}><DocumentationPage /></Suspense>} />
+        <Route path="/docs/installation" element={<Suspense fallback={<RouteLoading />}><InstallationGuidePage /></Suspense>} />
+        <Route path="/docs/:slug" element={<Suspense fallback={<RouteLoading />}><DocPage /></Suspense>} />
+        <Route path="/support" element={<Suspense fallback={<RouteLoading />}><SupportPage /></Suspense>} />
+        <Route path="/capabilities" element={<Suspense fallback={<RouteLoading />}><CapabilitiesPage /></Suspense>} />
+        <Route path="/product" element={<Suspense fallback={<RouteLoading />}><ProductPage /></Suspense>} />
+        <Route path="/workspace" element={<Suspense fallback={<RouteLoading />}><WorkspacePage /></Suspense>} />
+        <Route path="/evaluate" element={<Suspense fallback={<RouteLoading />}><EvaluatePage /></Suspense>} />
+        <Route path="/skills" element={<Suspense fallback={<RouteLoading />}><SkillsPage /></Suspense>} />
+        <Route path="/open-source" element={<Suspense fallback={<RouteLoading />}><OpenSourcePage /></Suspense>} />
+        <Route path="/roadmap" element={<Suspense fallback={<RouteLoading />}><RoadmapPage /></Suspense>} />
+        <Route path="/enterprise" element={<Suspense fallback={<RouteLoading />}><EnterprisePage /></Suspense>} />
+        <Route path="/community" element={<Suspense fallback={<RouteLoading />}><CommunityPage /></Suspense>} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
+
 export default function App() {
   // Respect prefers-reduced-motion; with Reduce motion off in System Settings, motion runs at full strength.
   return (
@@ -45,28 +89,7 @@ export default function App() {
       <BrowserRouter basename={routerBasename}>
         <ScrollToTop />
         <RouteMeta />
-        <Routes>
-          {Object.entries(LEGACY_MD_TO_SLUG).map(([legacyPath, slug]) => (
-            <Route
-              key={legacyPath}
-              path={legacyPath}
-              element={<Navigate to={`/docs/${slug}`} replace />}
-            />
-          ))}
-          <Route element={<PageShell />}>
-            <Route path="/" element={<Suspense fallback={<RouteLoading />}><HomePage /></Suspense>} />
-            <Route path="/guide" element={<Suspense fallback={<RouteLoading />}><GuidePage /></Suspense>} />
-            <Route path="/documentation" element={<Suspense fallback={<RouteLoading />}><DocumentationPage /></Suspense>} />
-            <Route path="/docs/installation" element={<Suspense fallback={<RouteLoading />}><InstallationGuidePage /></Suspense>} />
-            <Route path="/docs/:slug" element={<Suspense fallback={<RouteLoading />}><DocPage /></Suspense>} />
-            <Route path="/support" element={<Suspense fallback={<RouteLoading />}><SupportPage /></Suspense>} />
-            <Route path="/capabilities" element={<Suspense fallback={<RouteLoading />}><CapabilitiesPage /></Suspense>} />
-            <Route path="/product" element={<Suspense fallback={<RouteLoading />}><ProductPage /></Suspense>} />
-            <Route path="/workspace" element={<Suspense fallback={<RouteLoading />}><WorkspacePage /></Suspense>} />
-            <Route path="/evaluate" element={<Suspense fallback={<RouteLoading />}><EvaluatePage /></Suspense>} />
-          </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <AppRoutes />
       </BrowserRouter>
     </MotionConfig>
   )

@@ -48,4 +48,34 @@ export const MARKETING_ROUTES = [
     description:
       'A plain-language evaluation path for developers, managers, security, stakeholders, and partners. Open source, no hosted runtime, no fabricated traction or ROI.',
   },
+  {
+    path: '/skills',
+    title: 'Skills · Agentic SWE',
+    description:
+      'Specialist subagent prompts, the first-party skill library, catalog lint, and the eval gate, with what ships today separated from what is planned.',
+  },
+  {
+    path: '/open-source',
+    title: 'Open Source · Agentic SWE',
+    description:
+      'The Agentic SWE engine is MIT licensed. License, attribution, contribution, and sign-off rules live in the pack repository.',
+  },
+  {
+    path: '/roadmap',
+    title: 'Roadmap · Agentic SWE',
+    description:
+      'Released capabilities next to planned work. Each available item links the file that implements it; planned items have no dates or pricing.',
+  },
+  {
+    path: '/enterprise',
+    title: 'Enterprise · Agentic SWE',
+    description:
+      'What is implemented and tested for running Agentic SWE inside an organization, and what is planned. No waitlist and no pricing.',
+  },
+  {
+    path: '/community',
+    title: 'Community · Agentic SWE',
+    description:
+      'Issues, Discussions, private vulnerability reports, the Code of Conduct, governance, and support for the open-source pack.',
+  },
 ]

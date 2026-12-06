@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { Hero, InstallPlatforms } from '../components/Hero'
 import { PipelineViz } from '../components/PipelineViz'
 import { CATALOG_COUNTS, CATALOG_TOTAL } from '../data/catalog-counts'
-import { GITHUB_REPO_MAIN } from '../docs/registry'
+import { packFileUrl } from '../data/pack-docs.js'
 
 const AUDIENCE_PATHS: ReadonlyArray<{ id: string; title: string; note: string }> = [
   { id: 'developers', title: 'Developers', note: 'Install it and run one work item' },
@@ -36,7 +36,7 @@ const RECEIPT_DECISIONS: ReadonlyArray<{ edge: string; cost: string; evidence: s
   { edge: 'approval-wait → completed', cost: '$0.00', evidence: 'approved by a human reviewer' },
 ]
 
-const DESCENT_DEFAULT_CONFIG = `${GITHUB_REPO_MAIN}/config/descent.default.json`
+const DESCENT_DEFAULT_CONFIG = packFileUrl('config/descent.default.json')
 
 const LADDER: ReadonlyArray<{
   tier: string
