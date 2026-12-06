@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { HOST_BOUNDARIES, STABLE_LIFECYCLE_HOSTS } from '../data/host-coverage'
-import { CROSS_HOST_PR, SOURCE_REPO, SOURCE_VERSION } from '../data/project-status'
+import { CROSS_HOST_PR, SOURCE_REPO, SOURCE_VERSION, releaseLabel } from '../data/project-status'
 import { CATALOG_TOTAL } from '../data/catalog-counts'
 
 const AUDIENCES: ReadonlyArray<{
@@ -119,7 +119,7 @@ export function EvaluatePage() {
         <div>
           <dt>Pack version</dt>
           <dd>
-            {SOURCE_VERSION}. This is the package version in the source tree, not a measure of adoption.
+            v{SOURCE_VERSION}: {releaseLabel()}. This is a package version, not a measure of adoption.
           </dd>
         </div>
         <div>

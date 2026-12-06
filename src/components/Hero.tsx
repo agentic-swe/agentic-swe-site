@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import { InstallPlatformModal, type InstallPlatformId } from './InstallPlatformModal'
 import { CATALOG_TOTAL } from '../data/catalog-counts'
 import { packFileUrl, packTreeUrl } from '../data/pack-docs.js'
-import { PACK_FACTS, PACK_VERSION } from '../data/pack-facts'
+import { PACK_FACTS } from '../data/pack-facts'
+import { PACK_RELEASE } from '../data/pack-release'
 import { HERO } from '../data/positioning'
+import { releaseLabel } from '../data/project-status'
 
 const INSTALL_DOC_PATHS: Record<InstallPlatformId, string> = {
   claude: '../content/docs/claude-code-plugin.md',
@@ -110,10 +112,10 @@ export function Hero() {
             </span>
           </li>
           <li className="hero__proof-item">
-            <span className="hero__proof-value">v{PACK_VERSION}</span>
+            <span className="hero__proof-value">{PACK_RELEASE.tag}</span>
             <span className="hero__proof-label">
               <a href={packFileUrl('package.json')} target="_blank" rel="noopener noreferrer">
-                pack version at <code>{PACK_FACTS.ref}</code>
+                {releaseLabel()}
               </a>
             </span>
           </li>

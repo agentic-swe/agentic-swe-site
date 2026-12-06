@@ -43,8 +43,8 @@ jobs:
           ref="$(node --input-type=module -e "import { DOCS_REF } from './src/data/pack-docs.js'; process.stdout.write(DOCS_REF)")"
           pack="$RUNNER_TEMP/agentic-swe-pack"
           git clone --depth 1 --branch "$ref" https://github.com/agentic-swe/agentic-swe.git "$pack"
-          version="$(node -p "require(process.argv[1]).version" "$pack/package.json")"
-          git -C "$pack" fetch --depth 1 origin tag "v$version"
+          # All release tags: the pack version may be bumped (or be an -rc) before its own tag exists.
+          git -C "$pack" fetch --depth 1 origin '+refs/tags/v*:refs/tags/v*'
           AGENTIC_SWE_PACK="$pack" npm run sync:counts:check
 
       - name: Build (tsc + Vite)
