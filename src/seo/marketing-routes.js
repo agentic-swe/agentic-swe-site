@@ -1,4 +1,4 @@
-/** Static public routes. Doc slugs are added from src/docs/registry.ts at build time. */
+/** Static public routes. Doc slugs (src/docs/registry.ts) and blog posts (src/blog/posts.js) are added at build time. */
 export const MARKETING_ROUTES = [
   {
     path: '/',
@@ -77,5 +77,11 @@ export const MARKETING_ROUTES = [
     title: 'Community · Agentic SWE',
     description:
       'Issues, Discussions, private vulnerability reports, the Code of Conduct, governance, and support for the open-source pack.',
+  },
+  {
+    path: '/blog',
+    title: 'Blog · Agentic SWE',
+    description:
+      'Release notes, design decisions, and field notes for the Agentic SWE local workflow pack. Available as an RSS feed.',
   },
 ]

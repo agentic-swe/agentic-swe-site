@@ -64,7 +64,7 @@ test('exemptions are exact, scoped to one route, and fail when stale', () => {
   for (const ex of SITE_CLAIM_EXEMPTIONS) assert.ok(ex.reason.length > 20, `exemption without a reason: ${ex.text}`)
 })
 
-test('every rendered public route, its metadata, index.html, and every docs markdown file pass the claims rules', async () => {
+test('every rendered public route, its metadata, index.html, and every docs and blog markdown file pass the claims rules', async () => {
   const total = await catalogTotal()
   const findings = []
   const React = (await import('react')).default
@@ -78,6 +78,14 @@ test('every rendered public route, its metadata, index.html, and every docs mark
     const html = await renderToHtml(React.createElement(MemoryRouter, null, React.createElement(MarkdownBody, { markdown })))
     assert.ok(htmlToLines(html).length > 0, `${rel} rendered no text`)
     findings.push(...lintUnits(htmlToLines(html), { source: `src/content/docs/${rel}`, catalogTotal: total }))
+  }
+  const blogDir = path.join(root, 'src/content/blog')
+  const posts = fs.readdirSync(blogDir).filter((f) => f.endsWith('.md'))
+  assert.ok(posts.length > 0, 'no blog posts found')
+  for (const rel of posts) {
+    const markdown = fs.readFileSync(path.join(blogDir, rel), 'utf8')
+    const html = await renderToHtml(React.createElement(MemoryRouter, null, React.createElement(MarkdownBody, { markdown })))
+    findings.push(...lintUnits(htmlToLines(html), { source: `src/content/blog/${rel}`, catalogTotal: total }))
   }
   for (const route of publicRoutes()) {
     const html = await renderRoute(route.path)
