@@ -55,6 +55,12 @@ export const MARKETING_ROUTES = [
       'Specialist subagent prompts, the first-party skill library, catalog lint, and the eval gate, with what ships today separated from what is planned.',
   },
   {
+    path: '/skills/catalog',
+    title: 'Skill catalog · Agentic SWE',
+    description:
+      'Search and filter the public skills in the generated catalog: version history, validation status, maintainer, content digest, origin, and revoked state.',
+  },
+  {
     path: '/open-source',
     title: 'Open Source · Agentic SWE',
     description:

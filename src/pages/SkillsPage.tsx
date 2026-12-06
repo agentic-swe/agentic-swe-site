@@ -19,8 +19,9 @@ export function SkillsPage() {
 
       <h2>Browse the catalog</h2>
       <p>
-        The generated <PackDocLink doc={PACK_DOCS.skillsCatalog} /> in the pack lists every public skill with its
-        version, maintainer, digest, origin, and validation status. The subagent prompts and how routing picks one
+        <Link to="/skills/catalog">Search the skill catalog</Link> on this site, or read the generated{' '}
+        <PackDocLink doc={PACK_DOCS.skillsCatalog} /> in the pack. Both list every public skill with its version,
+        maintainer, digest, origin, and validation status. The subagent prompts and how routing picks one
         are on <Link to="/docs/subagent-catalog">the subagent catalog</Link> and{' '}
         <Link to="/docs/catalog-routing">catalog routing</Link>.
       </p>
