@@ -79,6 +79,12 @@ export const MARKETING_ROUTES = [
       'Issues, Discussions, private vulnerability reports, the Code of Conduct, governance, and support for the open-source pack.',
   },
   {
+    path: '/privacy',
+    title: 'Privacy · Agentic SWE',
+    description:
+      'No site tracking, no cookies, no third-party requests, and no CLI telemetry. What basic analytics means for this project.',
+  },
+  {
     path: '/blog',
     title: 'Blog · Agentic SWE',
     description:

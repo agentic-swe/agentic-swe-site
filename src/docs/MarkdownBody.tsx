@@ -20,6 +20,7 @@ function isInAppPath(to: string): boolean {
     path === '/product' ||
     path === '/evaluate' ||
     path === '/workspace' ||
+    path === '/privacy' ||
     path === '/blog' ||
     path.startsWith('/blog/')
   )
