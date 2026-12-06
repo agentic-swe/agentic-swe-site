@@ -90,7 +90,7 @@ export const DOC_REGISTRY: Record<DocSlug, DocMeta> = {
     globKey: '../content/docs/installation.md',
   },
   'golden-path': {
-    title: 'Golden path (15 minutes)',
+    title: 'Golden path',
     description: 'Claude Code: setup → /work → .worklogs → gate; lean and standard examples.',
     globKey: '../content/docs/golden-path.md',
   },

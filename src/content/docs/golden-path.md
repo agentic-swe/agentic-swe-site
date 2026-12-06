@@ -1,14 +1,14 @@
-# Golden path: first success in about 15 minutes (Claude Code)
+# Golden path: first success (Claude Code)
 
 This page is the **try it now** path on Claude Code: install the pack, run one small task, see **`.worklogs/<id>/`**, and stop at a **human gate** before anything merges. Other hosts use the same worklogs after **`agentic-swe setup --host <host>`**. Limits are on **[Host capabilities](host-support-tiers.md)**.
 
-## Prerequisites (about 2 minutes)
+## Prerequisites
 
 - **Claude Code** installed and signed in (CLI or app per Anthropic’s current docs).
 - A **git checkout** of a real project you can modify (empty repo is fine; a tiny app is better for tests).
 - Optional: **`gh`** authenticated if you want PR creation without friction.
 
-## Step 1 — Install (about 3 minutes)
+## Step 1 — Install
 
 From the **target project** root, with Node.js 18+ and the Claude CLI on `PATH`:
 
@@ -31,7 +31,7 @@ If you are already inside Claude Code and the CLI is not available to setup, the
 
 Deep links: [Installation](installation.md) · [Claude Code plugin](claude-code-plugin.md) · [Troubleshooting](troubleshooting.md).
 
-## Step 2 — Pick one of two example tasks (about 8 minutes)
+## Step 2 — Pick one of two example tasks
 
 Use natural language; the Hypervisor picks the **track** from **`lean-track-check`**. These examples match the shapes in [Examples](examples.md).
 
@@ -47,7 +47,7 @@ If you dropped the demo file into **`src/counter.js`**, the bug is intentional (
 
 `initialized → feasibility → lean-track-check → lean-track-implementation → validation → pr-creation → approval-wait`
 
-### Option B — Standard track (still under 15 minutes if the repo is small)
+### Option B — Standard track
 
 Scoped change with tests, **without** the full rigorous panel. The demo repo already exports **`APP_VERSION`**; extend coverage:
 
@@ -63,7 +63,7 @@ Expect **`pipeline.track`** to resolve to **`standard`** when complexity matches
 - **`progress.md`** updates as phases advance.
 - The session **stops at `approval-wait`** (or your configured gate) before you treat the change as released.
 
-## Step 3 — Inspect evidence (about 2 minutes)
+## Step 3 — Inspect evidence
 
 Open:
 
@@ -80,7 +80,7 @@ You are successful when you can show the folder tree under **`.worklogs/`** and 
 ## Repeatable demo kit
 
 - **Tiny target repo:** [examples/golden-path-demo](https://github.com/agentic-swe/agentic-swe/tree/main/examples/golden-path-demo) in this repository (copy **`src/counter.js`** into your app or use the folder as a scratch repo).
-- **Presenter outline:** same folder, **`DEMO_SCRIPT.md`** — bullet timings for a 2–3 minute screen recording.
+- **Presenter outline:** same folder, **`DEMO_SCRIPT.md`** — bullet outline for a short screen recording.
 
 ## Next steps
 

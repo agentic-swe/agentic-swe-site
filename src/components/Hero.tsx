@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { InstallPlatformModal, type InstallPlatformId } from './InstallPlatformModal'
-import { SetupButton } from './SetupButton'
-import { Showreel } from './Showreel'
 import { CATALOG_TOTAL } from '../data/catalog-counts'
+import { packFileUrl, packTreeUrl } from '../data/pack-docs.js'
+import { PACK_FACTS, PACK_VERSION } from '../data/pack-facts'
+import { HERO } from '../data/positioning'
 
 const INSTALL_DOC_PATHS: Record<InstallPlatformId, string> = {
   claude: '../content/docs/claude-code-plugin.md',
@@ -42,8 +43,9 @@ function installMarkdown(id: InstallPlatformId): string {
 }
 
 /**
- * Outcome-first hero. Actions are navigational only: the platform picker lives
- * further down the page in the `#install` section.
+ * Approved hero (PD-64 §6.3, Stage 1 wording). Every proof-strip value comes from
+ * a generated module (`catalog-counts.ts`, `pack-facts.ts`) and links to the pack
+ * at `DOCS_REF`.
  */
 export function Hero() {
   return (
@@ -51,47 +53,69 @@ export function Hero() {
       <div className="hero__inner">
         <p className="hero__eyebrow">
           <span className="hero__eyebrow-dot" aria-hidden />
-          <span className="hero__eyebrow-text">Open source · local workflow · no hosted service</span>
+          <span className="hero__eyebrow-text">{HERO.eyebrow}</span>
         </p>
 
         <h1 id="hero-title" className="hero__title">
-          AI coding that leaves a record{' '}
-          <span className="hero__title-accent">a person can review</span>
+          AI engineering work with a record{' '}
+          <span className="hero__title-accent">a person can review.</span>
         </h1>
 
-        <p className="hero__lead">
-          Agentic SWE is an open-source workflow you install beside your code. It writes down what the assistant
-          decided, stops for a person before that work counts as approved, and can reuse a procedure that already
-          passed. There is no hosted service. Underneath, it is a local state machine with three tracks, budget
-          checks, and {CATALOG_TOTAL} specialist prompts.
-        </p>
+        <p className="hero__lead">{HERO.subhead}</p>
 
         <div className="hero__actions">
-          <SetupButton />
-          <Link className="btn btn-ghost" to="/guide">
-            How it works
-          </Link>
-          <Link className="btn btn-ghost" to="/evaluate">
-            Who it is for
+          <a className="btn btn-primary" href="#install">
+            Install Agentic SWE
+          </a>
+          <a className="btn btn-ghost" href="#receipt">
+            See a real receipt
+          </a>
+          <Link className="btn btn-ghost" to="/roadmap">
+            Read the roadmap
           </Link>
         </div>
 
-        <div className="hero__reel">
-          <Showreel />
-        </div>
-
-        <ul className="hero__proof">
+        <ul className="hero__proof" aria-label="Facts generated from the Agentic SWE pack">
+          <li className="hero__proof-item">
+            <span className="hero__proof-value">{PACK_FACTS.tracks.length}</span>
+            <span className="hero__proof-label">
+              <a href={packFileUrl('config/budget-thresholds.default.json')} target="_blank" rel="noopener noreferrer">
+                tracks over one state machine
+              </a>
+            </span>
+          </li>
           <li className="hero__proof-item">
             <span className="hero__proof-value">{CATALOG_TOTAL}</span>
-            <span className="hero__proof-label">specialist agents in the catalog</span>
+            <span className="hero__proof-label">
+              <a href={packTreeUrl('agents/subagents')} target="_blank" rel="noopener noreferrer">
+                specialist prompts (generated count)
+              </a>
+            </span>
           </li>
           <li className="hero__proof-item">
-            <span className="hero__proof-value">3</span>
-            <span className="hero__proof-label">tracks over one state machine</span>
+            <span className="hero__proof-value">{PACK_FACTS.skills.active}</span>
+            <span className="hero__proof-label">
+              <a href={packFileUrl('docs/catalog/skills.md')} target="_blank" rel="noopener noreferrer">
+                first-party skills in the generated catalog
+              </a>
+            </span>
           </li>
           <li className="hero__proof-item">
-            <span className="hero__proof-value">L0</span>
-            <span className="hero__proof-label">replay tier for proven procedures</span>
+            <span className="hero__proof-value">/receipt</span>
+            <span className="hero__proof-label">
+              reproducible from{' '}
+              <a href={packTreeUrl(PACK_FACTS.receiptFixture)} target="_blank" rel="noopener noreferrer">
+                <code>{PACK_FACTS.receiptFixture}</code>
+              </a>
+            </span>
+          </li>
+          <li className="hero__proof-item">
+            <span className="hero__proof-value">v{PACK_VERSION}</span>
+            <span className="hero__proof-label">
+              <a href={packFileUrl('package.json')} target="_blank" rel="noopener noreferrer">
+                pack version at <code>{PACK_FACTS.ref}</code>
+              </a>
+            </span>
           </li>
         </ul>
       </div>

@@ -13,14 +13,14 @@ const OUTCOMES: ReadonlyArray<{ title: string; body: string }> = [
       'Feasibility classifies the work and the lean, standard, or rigorous track follows from that verdict. A typo fix does not collect a design panel, and a new subsystem does not skip one.',
   },
   {
-    title: 'Work that gets cheaper when it repeats',
+    title: 'Procedures that are checked before they are reused',
     body:
-      'Validated runs are distilled into procedures. Once a procedure passes the evaluation gate, matching work can replay it instead of paying for frontier reasoning again.',
+      'Validated runs are distilled into procedures. Once a procedure passes the evaluation gate, matching work can replay it instead of reasoning from scratch, and a procedure that fails verification twice is demoted.',
   },
   {
     title: 'A stop, not a surprise',
     body:
-      'Ambiguity halts the run and produces a report. Approval blocks the merge until a person signs off. Exhausted loops escalate rather than retry. Every one of those outcomes is recorded with an actor.',
+      'Ambiguity halts the run and produces a report. Completing the work requires a human approval record; pair it with branch protection for the merge itself. Exhausted loops escalate rather than retry. Every one of those outcomes is recorded with an actor.',
   },
 ]
 
@@ -28,7 +28,7 @@ const NOT_CLAIMS: ReadonlyArray<string> = [
   'It is not a hosted service. There is no multi-tenant cloud running your pipeline; your editor session, git, and CI are the runtime.',
   '`approval-wait` requires a human approval record before `completed` (branch protection is separate).',
   'It is not a model. Agentic SWE governs whichever assistant you already pay for.',
-  'It does not silently reuse memory. Unevaluated procedures are never replayed, and promotion needs two successes or a human approval.',
+  'It does not silently reuse memory. Unevaluated procedures are never replayed, and an automatic L0 promotion after two successful captures is never recorded as a human approval.',
 ]
 
 export function ProductPage() {

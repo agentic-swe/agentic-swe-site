@@ -36,7 +36,7 @@ const GROUPS: Group[] = [
           'Simple fixes flow through the lean track instead of a full review cycle.',
           'Complex changes pick up design panel, code-review, and permissions-check without anyone remembering to ask.',
           'Budget ceilings are per track, so lean work cannot spend at rigorous scale.',
-          'The Adaptive Track Router scores similarity against past worklogs to make routing cost-aware.',
+          'The Adaptive Track Router scores similarity against past worklogs to suggest a track.',
         ],
         docSlug: 'adaptive-track-router',
         body: <>A small fix and a new subsystem do not get the same ceremony, and nobody has to choose.</>,
@@ -44,12 +44,12 @@ const GROUPS: Group[] = [
       {
         title: 'Muscle-memory replay',
         summary:
-          'Tasks are fingerprinted by files, verification command, and failure signature, then answered at the cheapest tier that holds: L0 replay at zero tokens, L1 recall, L2 assist, or L3 frontier reasoning.',
+          'Tasks are fingerprinted by files, verification command, and failure signature, then answered at the lowest tier that holds: L0 replay with no model call, L1 recall, L2 assist, or L3 frontier reasoning.',
         benefits: [
           'Work you have already proven replays deterministically instead of being re-reasoned from scratch.',
           'Procedures are captured from validated work, so the source is a run that actually passed.',
           'A fail-closed eval gate blocks unevaluated procedures from autonomous use.',
-          'Promotion to L0 requires two successes or explicit human approval; procedures that stop working are demoted.',
+          'Two successful captures promote a procedure to L0, recorded as automatic confirmation and never as a human approval; two verification failures demote it.',
         ],
         docSlug: 'durable-memory',
         body: <>The second time a shape of work appears, the runtime replays it rather than rediscovering it.</>,
@@ -61,7 +61,7 @@ const GROUPS: Group[] = [
         benefits: [
           'Feasibility records a Subagent Signals section; downstream phases map those signals to agents.',
           'A core agent may spawn one subagent per phase when it hits domain depth it does not have.',
-          'Model tier routing balances depth against speed per agent role.',
+          'Model tier routing assigns a model tier to each agent role.',
           'Manual invocation through /subagent stays available for work outside the pipeline.',
         ],
         docSlug: 'catalog-routing',
@@ -82,11 +82,11 @@ const GROUPS: Group[] = [
       {
         title: 'Doubt-driven verification',
         summary:
-          'A bounded adversarial protocol with a three-cycle cap, anti-theater detection, and counters enforced in CI.',
+          'A bounded adversarial protocol with a three-cycle cap defined in the protocol. It stops and escalates when cycles produce no actionable findings.',
         benefits: [
-          'Catches wrong directions early, while they are still cheap to change.',
+          'Looks for wrong directions before implementation starts.',
           'The hard cycle cap keeps review from becoming an unbounded loop.',
-          'Anti-theater detection rejects findings that cite no evidence.',
+          'The anti-theater rule asks every finding to cite evidence.',
           'Available on demand through /doubt for claims outside the normal phase flow.',
         ],
         docSlug: 'doubt-driven-verification',
@@ -107,11 +107,11 @@ const GROUPS: Group[] = [
           'The pipeline stops at ambiguity, approval, and escalation points. Gate outcomes are recorded in state.json history.',
         benefits: [
           'ambiguity-wait halts and writes an ambiguity report rather than guessing at requirements.',
-          'approval-wait blocks until a real PR is approved by a person.',
+          'approval-wait → completed requires a human approval record on a real PR.',
           'Escalation paths surface blocked work early instead of burying it in retries.',
-          'Every gate outcome is recorded with an actor — a gate is never resolved silently.',
+          'Every gate outcome is recorded in state.json history with an actor.',
         ],
-        body: <>The pipeline runs up to the gate, never through it.</>,
+        body: <>The pipeline runs up to the gate and stops there.</>,
       },
       {
         title: 'Receipts',
@@ -132,7 +132,7 @@ const GROUPS: Group[] = [
         benefits: [
           'One source of truth for state transitions — no hidden orchestration layer.',
           'Delegation is explicit: every spawn and return is logged in audit.log with an actor.',
-          'Gate decisions and state transitions are never delegated, only bounded work is.',
+          'By policy, gate decisions and state transitions stay in this session; only bounded work is delegated.',
           'It is a session following a policy file, not a service you have to operate.',
         ],
         body: <>One accountable session owns the state, and says so in the log.</>,
@@ -145,7 +145,7 @@ const GROUPS: Group[] = [
           'Removes "sounds right" conclusions; every claim names where it came from.',
           'Reviewers can see exactly what was assumed versus what was proven.',
           'The audit trail explains why a design or implementation decision was made.',
-          'A consistent shape across phases lowers the cost of reading a review.',
+          'Every phase uses the same shape, so reviewers know where to look.',
         ],
         body: <>Claims arrive with their sources attached, and uncertainty is stated rather than hidden.</>,
       },
@@ -155,7 +155,7 @@ const GROUPS: Group[] = [
           'Typed org, repo, and pack policies for minimum tracks, mandatory subagents, banned tools, and budget overrides — merged deterministically and checkable in CI.',
         benefits: [
           'Organisation-level rules reach every repository without per-repo configuration.',
-          'The merge order is deterministic, so it is always clear which rule won.',
+          'The merge order is deterministic, so the rule that wins is predictable.',
           '/policy check catches malformed policy before it reaches a pipeline run.',
           'Budget overrides let a team set ceilings that match its own risk tolerance.',
         ],
@@ -165,9 +165,9 @@ const GROUPS: Group[] = [
       {
         title: 'Cross-model verification',
         summary:
-          'An optional fourth panel axis that invokes an independent model CLI under sandbox-read-only safety.',
+          'An optional fourth panel axis that invokes an independent model CLI in that CLI\'s own read-only mode.',
         benefits: [
-          'A second architecture reduces the blind spots a single model shares with itself.',
+          'A second model family reviews the design independently of the first.',
           'Runs external CLIs in their read-only / plan modes.',
           'Authorisation is per invocation, so you decide when it runs.',
           'Findings merge into the main review artifact instead of becoming a separate report.',
@@ -182,7 +182,7 @@ const GROUPS: Group[] = [
     symbol: '\u25B3',
     iconClass: 'violet',
     title: 'Portability',
-    desc: 'Why none of this locks you to a vendor, a host, or a hosted service.',
+    desc: 'Why none of this ties you to a vendor or a host, and why there is no hosted service.',
     cards: [
       {
         title: 'No hosted runtime',

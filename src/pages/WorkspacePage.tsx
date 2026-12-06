@@ -1,10 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  WORKSPACE_CURRENT_PHASE_ID,
-  WORKSPACE_DEMO,
-  formatCents,
-} from '../data/workspace-demo'
+import { WORKSPACE_CURRENT_PHASE_ID, WORKSPACE_DEMO } from '../data/workspace-demo'
 import { ApprovalGate } from '../components/workspace/ApprovalGate'
 import { ChangeDiff } from '../components/workspace/ChangeDiff'
 import { PhaseRecord } from '../components/workspace/PhaseRecord'
@@ -15,7 +11,6 @@ export function WorkspacePage() {
   const [selectedId, setSelectedId] = useState(WORKSPACE_CURRENT_PHASE_ID)
   const selected =
     WORKSPACE_DEMO.phases.find((phase) => phase.id === selectedId) ?? WORKSPACE_DEMO.phases[0]
-  const spentLabel = `${formatCents(WORKSPACE_DEMO.spentCents)} of ${formatCents(WORKSPACE_DEMO.capCents)}`
 
   if (!selected) {
     return null
@@ -50,20 +45,17 @@ export function WorkspacePage() {
         <article className="workspace-card">
           <div className="workspace-budget__row">
             <p className="workspace-kicker">Budget</p>
-            <p className="workspace-budget__value">{spentLabel}</p>
+            <p className="workspace-budget__value">Within the {WORKSPACE_DEMO.track} cap</p>
           </div>
           <progress
             className="workspace-meter"
             value={WORKSPACE_DEMO.spentCents}
             max={WORKSPACE_DEMO.capCents}
+            aria-label="Sample budget use against the track cap"
           >
-            {spentLabel} spent
+            Within the {WORKSPACE_DEMO.track} cap
           </progress>
           <dl className="workspace-inline-facts">
-            <div>
-              <dt>Duration</dt>
-              <dd>{WORKSPACE_DEMO.duration}</dd>
-            </div>
             <div>
               <dt>Pull request</dt>
               <dd>{WORKSPACE_DEMO.prLabel}</dd>

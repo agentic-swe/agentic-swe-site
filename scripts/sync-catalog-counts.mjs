@@ -11,8 +11,13 @@
  *
  * If AGENTIC_SWE_PACK is not set, defaults to "../agentic-swe" relative to repo root.
  *
- * The check also fails when a pack path the site links (src/data/pack-docs.js
- * PACK_DOCS, and `evidence:` paths in src/data/capabilities.ts) is missing from
+ * It also writes src/data/pack-facts.ts (version, tracks, skill counts) from the
+ * pack checkout, which must be at DOCS_REF. The check fails on drift in either
+ * generated module, when the pack checkout is at another ref, when
+ * scripts/claims-rules.mjs no longer matches the pack's claims-lint rules, and
+ * when a pack path the site links (src/data/pack-docs.js
+ * PACK_DOCS, `evidence:` paths in capabilities.ts and positioning.ts, and literal
+ * packFileUrl / packTreeUrl paths under src/) is missing from
  * the pack checkout.
  *
  * Cross-repo SoT note:
@@ -24,7 +29,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PACK_DOCS } from '../src/data/pack-docs.js';
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { DOCS_REF, PACK_DOCS } from '../src/data/pack-docs.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -50,13 +57,15 @@ const CATEGORY_LABELS = {
 };
 
 const DOC_TARGETS = [
-  // index.html intentionally omitted — meta description doesn't accept HTML comments
-  // inside attribute strings, so we keep the count hardcoded there and rely on a
-  // manual bump (rare; it's a single line). The TS data module + marker docs
-  // below catch the common-case drift.
+  // index.html has no counts or version; test/generated-facts.test.mjs fails if
+  // one is hard-coded there or anywhere else outside these markers.
   'src/content/docs/usage.md',
   'src/content/docs/adoption-one-pager.md',
   'src/content/docs/subagent-catalog.md',
+  'src/content/docs/distribution.md',
+  'src/content/docs/release-checklist.md',
+  'src/content/docs/install-guide/overview.md',
+  'src/content/docs/host-support-tiers.md',
 ];
 
 const TS_DATA_FILE = 'src/data/catalog-counts.ts';
@@ -99,6 +108,10 @@ function renderInline(counts) {
 function renderShortTotal(counts) { return `${counts.total} subagents`; }
 function renderTotalLine(counts) { return `${counts.total} specialized subagents`; }
 function renderTotal(counts) { return `${counts.total}`; }
+function renderPackVersion(counts) {
+  if (!counts.packVersion) throw new Error('pack-version marker needs the pack facts');
+  return counts.packVersion;
+}
 function renderCategoryCount(counts, slug) {
   const cat = counts.categories.find((c) => c.slug === slug);
   if (!cat) throw new Error(`Unknown category slug: ${slug}`);
@@ -116,6 +129,8 @@ function renderForKind(kind, counts) {
     case 'short-total': return renderShortTotal(counts);
     case 'total-line': return renderTotalLine(counts);
     case 'total': return renderTotal(counts);
+    case 'category-count': return String(counts.categories.length);
+    case 'pack-version': return renderPackVersion(counts);
     default: throw new Error(`Unknown kind: ${kind}`);
   }
 }
@@ -180,12 +195,88 @@ function rewriteMarkers(filePath, counts) {
   return { status: 'changed', after };
 }
 
-const CAPABILITIES_FILE = 'src/data/capabilities.ts';
+const PACK_FACTS_FILE = 'src/data/pack-facts.ts';
+const RECEIPT_FIXTURE = 'test/fixtures/receipt/lean-happy/';
 
-/** Pack-relative paths the site links: canonical docs plus capability evidence. */
-export function linkedPackPaths(capabilitiesSource = fs.readFileSync(path.join(SITE_ROOT, CAPABILITIES_FILE), 'utf8')) {
+function readPackJson(rel) {
+  const abs = path.join(PACK_ROOT, rel);
+  if (!fs.existsSync(abs)) throw new Error(`pack file missing: ${rel} (under ${PACK_ROOT})`);
+  return JSON.parse(fs.readFileSync(abs, 'utf8'));
+}
+
+/** Facts the proof strip shows, read from the pack's own generated files. */
+export function computePackFacts() {
+  const { version } = readPackJson('package.json');
+  if (!/^\d+\.\d+\.\d+$/.test(String(version))) throw new Error(`pack package.json version is not x.y.z: ${version}`);
+  const skills = readPackJson('docs/catalog/skills.json').counts;
+  if (!Number.isInteger(skills?.skills) || !Number.isInteger(skills?.active)) {
+    throw new Error('pack docs/catalog/skills.json has no integer counts.skills / counts.active');
+  }
+  const tracks = Object.keys(readPackJson('config/budget-thresholds.default.json').tracks || {});
+  if (!tracks.length) throw new Error('pack config/budget-thresholds.default.json lists no tracks');
+  if (!fs.existsSync(path.join(PACK_ROOT, RECEIPT_FIXTURE))) throw new Error(`pack fixture missing: ${RECEIPT_FIXTURE}`);
+  return { version, ref: DOCS_REF, tracks, skills: { total: skills.skills, active: skills.active }, receiptFixture: RECEIPT_FIXTURE };
+}
+
+/** The pack checkout must be at DOCS_REF, or the generated facts describe a different pack. */
+export function packRefMismatch(packRoot = PACK_ROOT, ref = DOCS_REF) {
+  if (!ref) return 'REF-MISMATCH: DOCS_REF is empty';
+  if (!fs.existsSync(path.join(packRoot, '.git'))) return `REF-UNVERIFIED: ${packRoot} is not a git checkout`;
+  const git = (...args) => spawnSync('git', ['-C', packRoot, ...args], { encoding: 'utf8' }).stdout || '';
+  const tags = git('tag', '--points-at', 'HEAD').split('\n').map((t) => t.trim()).filter(Boolean);
+  const branch = git('symbolic-ref', '--short', '-q', 'HEAD').trim();
+  if (tags.includes(ref) || branch === ref) return null;
+  const at = `${branch || 'a detached HEAD'}${tags.length ? ` (tags ${tags.join(', ')})` : ''}`;
+  return `REF-MISMATCH: pack checkout is at ${at}; the site pins DOCS_REF=${ref}`;
+}
+
+function renderPackFacts(facts) {
+  return [
+    '/**',
+    ' * Pack facts for the proof strip. DO NOT EDIT BY HAND.',
+    ' *',
+    ' * Generated by `npm run sync:counts` from an agentic-swe checkout at DOCS_REF',
+    ' * (src/data/pack-docs.js): package.json, docs/catalog/skills.json and',
+    ' * config/budget-thresholds.default.json. `npm run sync:counts:check` fails on drift.',
+    ' */',
+    '',
+    'export const PACK_FACTS = {',
+    `  version: '${facts.version}',`,
+    `  ref: '${facts.ref}',`,
+    `  tracks: [${facts.tracks.map((t) => `'${t}'`).join(', ')}],`,
+    `  skills: { total: ${facts.skills.total}, active: ${facts.skills.active} },`,
+    `  receiptFixture: '${facts.receiptFixture}',`,
+    '} as const',
+    '',
+    'export const PACK_VERSION = PACK_FACTS.version',
+    '',
+  ].join('\n');
+}
+
+function siteSources(dir = path.join(SITE_ROOT, 'src')) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const abs = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...siteSources(abs));
+    else if (/\.(?:ts|tsx|js)$/.test(entry.name)) out.push(fs.readFileSync(abs, 'utf8'));
+  }
+  return out;
+}
+
+const EVIDENCE_FILES = ['src/data/capabilities.ts', 'src/data/positioning.ts'];
+
+/**
+ * Pack-relative paths the site links: canonical docs, `evidence: '...'` entries
+ * in the capability and positioning data, and every literal packFileUrl('...') /
+ * packTreeUrl('...') call under src/.
+ */
+export function linkedPackPaths(
+  evidenceSource = EVIDENCE_FILES.map((rel) => fs.readFileSync(path.join(SITE_ROOT, rel), 'utf8')).join('\n'),
+  source = siteSources().join('\n'),
+) {
   const paths = new Set(Object.values(PACK_DOCS).map((doc) => doc.path));
-  for (const m of capabilitiesSource.matchAll(/\bevidence:\s*'([^']+)'/g)) paths.add(m[1]);
+  for (const m of evidenceSource.matchAll(/\bevidence:\s*'([^']+)'/g)) paths.add(m[1]);
+  for (const m of source.matchAll(/\bpack(?:File|Tree)Url\(\s*'([^']+)'/g)) paths.add(m[1].replace(/\/+$/, ''));
   return [...paths].sort();
 }
 
@@ -193,7 +284,66 @@ function missingPackPaths() {
   return linkedPackPaths().filter((rel) => !fs.existsSync(path.join(PACK_ROOT, rel)));
 }
 
-function main() {
+const CLAIMS_MIRROR = 'scripts/claims-rules.mjs';
+
+/** Source from `const VISION_LINE` through the end of `lintLine`, without `export`. */
+function rulesBlock(source) {
+  const start = source.indexOf('const VISION_LINE');
+  const lint = source.indexOf('function lintLine(');
+  const end = lint < 0 ? -1 : source.indexOf('\n}\n', lint);
+  if (start < 0 || end < 0) return null;
+  return source.slice(start, end + 2).replace(/^export /gm, '').trim();
+}
+
+/** The site's claims rules must be the pack's rules: same source, same verdict on every register example. */
+export async function claimsParityErrors(catalogTotal) {
+  const packLint = path.join(PACK_ROOT, 'scripts/claims-lint.cjs');
+  const registerPath = path.join(PACK_ROOT, 'docs/claims-register.json');
+  if (!fs.existsSync(packLint) || !fs.existsSync(registerPath)) {
+    return [`CLAIMS-PARITY: pack has no scripts/claims-lint.cjs or docs/claims-register.json`];
+  }
+  const errors = [];
+  const mirrorSource = fs.readFileSync(path.join(SITE_ROOT, CLAIMS_MIRROR), 'utf8');
+  if (rulesBlock(fs.readFileSync(packLint, 'utf8')) !== rulesBlock(mirrorSource)) {
+    errors.push(`CLAIMS-PARITY: ${CLAIMS_MIRROR} rules differ from the pack's scripts/claims-lint.cjs (copy its rule block from const VISION_LINE through lintLine)`);
+  }
+  const pack = createRequire(import.meta.url)(packLint);
+  const site = await import(path.join(SITE_ROOT, CLAIMS_MIRROR));
+  const packIds = Object.keys(pack.RULES).sort().join(',');
+  const siteIds = Object.keys(site.RULES).sort().join(',');
+  if (packIds !== siteIds) errors.push(`CLAIMS-PARITY: rule ids differ (pack ${packIds}; site ${siteIds})`);
+  const register = JSON.parse(fs.readFileSync(registerPath, 'utf8'));
+  for (const rule of register.rules || []) {
+    for (const [kind, lines] of Object.entries(rule.examples || {})) {
+      for (const line of lines) {
+        const ctx = { line, heading: '', generatedBlock: false, catalogTotal };
+        const verdict = (lint) => lint(ctx).map((f) => f.rule).sort().join(',');
+        const packVerdict = verdict(pack.lintLine);
+        const siteVerdict = verdict(site.lintLine);
+        if (packVerdict !== siteVerdict) {
+          errors.push(`CLAIMS-PARITY: ${rule.id} ${kind} example "${line}": pack [${packVerdict}] site [${siteVerdict}]`);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
+/** Write or check one generated file: 'same', 'drift' (under --check), or 'updated'. */
+function syncGenerated(rel, expected, check) {
+  const abs = path.join(SITE_ROOT, rel);
+  const actual = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
+  if (actual === expected) return 'same';
+  if (check) {
+    process.stderr.write(`DRIFT: ${rel}\n`);
+    return 'drift';
+  }
+  fs.writeFileSync(abs, expected);
+  process.stdout.write(`UPDATED: ${rel}\n`);
+  return 'updated';
+}
+
+async function main() {
   const check = process.argv.includes('--check');
   const counts = computeCounts();
   let drift = false;
@@ -204,25 +354,35 @@ function main() {
     drift = true;
   }
 
-  // TS data module
-  const tsPath = path.join(SITE_ROOT, TS_DATA_FILE);
-  const tsExpected = renderTsModule(counts);
-  const tsActual = fs.existsSync(tsPath) ? fs.readFileSync(tsPath, 'utf8') : '';
-  if (tsActual !== tsExpected) {
-    if (check) {
-      process.stderr.write(`DRIFT: ${TS_DATA_FILE}\n`);
-      drift = true;
-    } else {
-      fs.writeFileSync(tsPath, tsExpected);
-      process.stdout.write(`UPDATED: ${TS_DATA_FILE}\n`);
-      updates++;
-    }
+  const refProblem = packRefMismatch();
+  if (refProblem?.startsWith('REF-MISMATCH')) {
+    process.stderr.write(`${refProblem}\n`);
+    drift = true;
+  } else if (refProblem) {
+    process.stderr.write(`${refProblem}\n`);
+  }
+
+  for (const err of await claimsParityErrors(counts.total)) {
+    process.stderr.write(`${err}\n`);
+    drift = true;
+  }
+
+  const facts = computePackFacts();
+
+  // Generated TS data modules
+  for (const [rel, expected] of [
+    [TS_DATA_FILE, renderTsModule(counts)],
+    [PACK_FACTS_FILE, renderPackFacts(facts)],
+  ]) {
+    const status = syncGenerated(rel, expected, check);
+    if (status === 'drift') drift = true;
+    if (status === 'updated') updates++;
   }
 
   // Marker blocks
   for (const rel of DOC_TARGETS) {
     const abs = path.join(SITE_ROOT, rel);
-    const r = rewriteMarkers(abs, counts);
+    const r = rewriteMarkers(abs, { ...counts, packVersion: facts.version });
     if (r.status === 'missing') { process.stderr.write(`MISSING: ${rel}\n`); drift = true; continue; }
     if (r.status === 'no-marker') { process.stderr.write(`NO-MARKER: ${rel}\n`); drift = true; continue; }
     if (r.status === 'changed') {
@@ -234,7 +394,7 @@ function main() {
   }
 
   if (drift) {
-    process.stderr.write(check ? '\nFix with: npm run sync:counts\n' : '\nSome linked pack paths are missing.\n');
+    process.stderr.write(check ? '\nFix with: npm run sync:counts\n' : '\nSync stopped: see the errors above.\n');
     process.exit(1);
   }
   if (!check) {
@@ -244,8 +404,8 @@ function main() {
 
 const isCli = process.argv[1] && __filename === path.resolve(process.argv[1]);
 if (isCli) {
-  try { main(); } catch (err) {
+  main().catch((err) => {
     process.stderr.write(`Error: ${err.message}\n`);
     process.exit(1);
-  }
+  });
 }

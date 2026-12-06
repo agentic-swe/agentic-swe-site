@@ -63,13 +63,13 @@ The `/work` command is the main entry point. It handles the entire lifecycle:
 
 The pipeline decides whether to use the **lean track** (simple, low-risk changes) or the **rigorous track** (complex, multi-file changes with design review).
 
-**Lean track** (typically 3-5 minutes):
+**Lean track:**
 
 ```
 initialized -> feasibility -> lean-track-check -> lean-track-implementation -> validation -> pr-creation -> approval-wait -> completed
 ```
 
-**Rigorous track** (typically 10-30 minutes):
+**Rigorous track:**
 
 ```
 initialized -> feasibility -> lean-track-check -> design -> design-review -> verification -> test ->

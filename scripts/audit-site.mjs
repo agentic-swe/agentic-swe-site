@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertInternalRouteCoverage, assertOriginSync, assertResponsiveCss, assertSetupHosts } from './audit-checks.mjs'
 import { escapeHtml } from './emit-route-pages.mjs'
+import { formatFindings, headUnits, lintUnits } from './site-claims.mjs'
 import { absoluteRouteUrl, publicRoutes, readRegistrySource } from './site-routes.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -31,6 +32,11 @@ if (!fs.existsSync(distIndex)) {
   const base = baseFromBuiltHtml(fs.readFileSync(distIndex, 'utf8'))
   const routes = publicRoutes(readRegistrySource())
   const missing = []
+  const claims = []
+  const catalogTotal = Number(
+    /total: (\d+),/.exec(fs.readFileSync(path.join(root, 'src/data/catalog-counts.ts'), 'utf8'))?.[1],
+  )
+  if (!Number.isInteger(catalogTotal)) fail('audit: could not read the catalog total from src/data/catalog-counts.ts')
   for (const route of routes) {
     const file = route.path === '/'
       ? distIndex
@@ -46,7 +52,9 @@ if (!fs.existsSync(distIndex)) {
     if (!html.includes(`property="og:url" content="${url}"`)) missing.push(`${route.path} og:url`)
     if (!html.includes(`name="twitter:url" content="${url}"`)) missing.push(`${route.path} twitter:url`)
     if (!html.includes('name="twitter:description"')) missing.push(`${route.path} twitter:description`)
+    claims.push(...lintUnits(headUnits(html), { source: `dist ${route.path}`, catalogTotal }))
   }
+  if (claims.length) fail(`claims check failed on built page metadata:\n${formatFindings(claims)}`)
   const sitemap = fs.existsSync(path.join(root, 'dist/sitemap.xml'))
     ? fs.readFileSync(path.join(root, 'dist/sitemap.xml'), 'utf8')
     : ''
@@ -58,7 +66,9 @@ if (!fs.existsSync(distIndex)) {
   if (!sitemap.includes(absoluteRouteUrl('/docs/installation', base))) missing.push('sitemap installation')
   if (!robots.includes(`Sitemap: ${sitemapUrl}`)) missing.push('robots sitemap')
   if (missing.length) fail(`generated route audit failed:\n${missing.join('\n')}`)
-  else console.log(`audit: ${routes.length} routes, sitemap, and robots checked under dist/ (base ${base})`)
+  else if (!claims.length) {
+    console.log(`audit: ${routes.length} routes, sitemap, robots, and head claims checked under dist/ (base ${base})`)
+  }
 }
 
 if (process.exitCode) process.exit(process.exitCode)
